@@ -5,6 +5,7 @@ import Review from '../models/Review.js';
 import ReviewLink from '../models/ReviewLink.js';
 import SocialLink from '../models/SocialLink.js';
 import CompanySettings from '../models/CompanySettings.js';
+import ContactContent from '../models/ContactContent.js';
 import AnalyticsEvent from '../models/AnalyticsEvent.js';
 import Customer from '../models/Customer.js';
 import { ensureServicesSeed, ensureProjectsSeed } from './adminController.js';
@@ -34,10 +35,24 @@ export const getPublicSettings = async (req, res, next) => {
 
     const settingsObj = settings.toObject ? settings.toObject() : settings;
 
+    const contactDoc = await ContactContent.findOne()
+      .select('hotlines.helplineHours hotlines.sundayHours')
+      .lean();
+    const businessHours = {
+      ...(settingsObj.businessHours || {}),
+      ...(contactDoc?.hotlines?.helplineHours
+        ? { weekdays: contactDoc.hotlines.helplineHours }
+        : {}),
+      ...(contactDoc?.hotlines?.sundayHours
+        ? { sunday: contactDoc.hotlines.sundayHours }
+        : {}),
+    };
+
     res.json({
       success: true,
       data: {
         ...settingsObj,
+        businessHours,
         googleReviewUrl,
         googleQrCodeDataUrl,
         socialLinks,

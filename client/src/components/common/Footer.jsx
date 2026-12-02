@@ -106,12 +106,33 @@ export default function Footer() {
   }, [isLogoModalOpen]);
 
   useEffect(() => {
-    const applySettings = (data) => {
+    const applySettings = (data, merge = false) => {
       if (!data) return;
-      setSettings(data);
-      try {
-        localStorage.setItem('sln_cached_settings', JSON.stringify(data));
-      } catch {}
+      if (merge) {
+        setSettings((prev) => {
+          const next = {
+            ...(prev || {}),
+            ...data,
+            businessHours: {
+              ...(prev?.businessHours || {}),
+              ...(data.businessHours || {}),
+            },
+            address: {
+              ...(prev?.address || {}),
+              ...(data.address || {}),
+            },
+          };
+          try {
+            localStorage.setItem('sln_cached_settings', JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      } else {
+        setSettings(data);
+        try {
+          localStorage.setItem('sln_cached_settings', JSON.stringify(data));
+        } catch {}
+      }
 
       if (data.navbarConfig && Object.keys(data.navbarConfig).length > 0) {
         const mergedNav = {
@@ -129,7 +150,7 @@ export default function Footer() {
       fetchApi('/settings')
         .then((res) => {
           if (res.success && res.data) {
-            applySettings(res.data);
+            applySettings(res.data, false);
           }
         })
         .catch((err) => console.error('Failed to load settings:', err));
@@ -153,7 +174,28 @@ export default function Footer() {
     loadPillars();
 
     const syncSettings = (e) => {
-      if (e.detail) applySettings(e.detail);
+      if (e.detail) applySettings(e.detail, true);
+    };
+
+    const syncContact = () => {
+      try {
+        const rawContact = localStorage.getItem('sln_cached_contact');
+        if (rawContact) {
+          const parsedContact = JSON.parse(rawContact);
+          if (parsedContact?.hotlines) {
+            applySettings(
+              {
+                businessHours: {
+                  weekdays: parsedContact.hotlines.helplineHours,
+                  sunday: parsedContact.hotlines.sundayHours,
+                },
+              },
+              true
+            );
+          }
+        }
+      } catch {}
+      loadSettings();
     };
 
     const syncNavbar = () => {
@@ -163,10 +205,12 @@ export default function Footer() {
 
     window.addEventListener('sln_pillar_cards_updated', loadPillars);
     window.addEventListener('sln_settings_updated', syncSettings);
+    window.addEventListener('sln_contact_updated', syncContact);
     window.addEventListener('sln_navbar_updated', syncNavbar);
     return () => {
       window.removeEventListener('sln_pillar_cards_updated', loadPillars);
       window.removeEventListener('sln_settings_updated', syncSettings);
+      window.removeEventListener('sln_contact_updated', syncContact);
       window.removeEventListener('sln_navbar_updated', syncNavbar);
     };
   }, []);

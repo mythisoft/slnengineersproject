@@ -75,6 +75,16 @@ export default function ContactUs() {
   // Load public contact content from database
   useEffect(() => {
     const loadContactData = () => {
+      try {
+        const cached = localStorage.getItem('sln_cached_contact');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && typeof parsed === 'object') {
+            setContent((prev) => ({ ...prev, ...parsed }));
+          }
+        }
+      } catch {}
+
       fetchApi('/contact')
         .then((res) => {
           if (res.success && res.data) {
@@ -99,9 +109,17 @@ export default function ContactUs() {
       })
       .catch(() => {});
 
+    const handleSettingsUpdated = (e) => {
+      if (e.detail) {
+        setSettings((prev) => ({ ...(prev || {}), ...e.detail }));
+      }
+    };
+
     window.addEventListener('sln_contact_updated', loadContactData);
+    window.addEventListener('sln_settings_updated', handleSettingsUpdated);
     return () => {
       window.removeEventListener('sln_contact_updated', loadContactData);
+      window.removeEventListener('sln_settings_updated', handleSettingsUpdated);
     };
   }, []);
 
@@ -363,7 +381,7 @@ export default function ContactUs() {
                 {phone}
               </a>
               <div className="text-[10px] sm:text-[11px] text-slate-400 truncate">
-                {content.hotlines?.helplineHours || 'Mon – Sat Available'}
+                {content.hotlines?.helplineHours || settings?.businessHours?.weekdays || 'Mon – Sat Available'}
               </div>
             </div>
           </div>
@@ -829,7 +847,7 @@ export default function ContactUs() {
                         {phone}
                       </a>
                       <div className="text-[10.5px] sm:text-[11px] text-slate-400 mt-0.5 truncate">
-                        {content.hotlines?.helplineHours || 'Mon – Sat: 8:00 AM – 8:30 PM'}
+                        {content.hotlines?.helplineHours || settings?.businessHours?.weekdays || 'Mon – Sat: 8:00 AM – 8:30 PM'}
                       </div>
                     </div>
                   </div>

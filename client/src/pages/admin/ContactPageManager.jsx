@@ -164,6 +164,14 @@ export default function ContactPageManager() {
         hotlines: {
           ...base.hotlines,
           helpline: base.hotlines?.helpline || loadedSettings?.phone || '+91 8977668776',
+          helplineHours:
+            base.hotlines?.helplineHours ||
+            loadedSettings?.businessHours?.weekdays ||
+            DEFAULT_CONTACT_CONTENT.hotlines.helplineHours,
+          sundayHours:
+            base.hotlines?.sundayHours ||
+            loadedSettings?.businessHours?.sunday ||
+            DEFAULT_CONTACT_CONTENT.hotlines.sundayHours,
           emergencyPhone: base.hotlines?.emergencyPhone || loadedSettings?.emergencyPhone || '+91 8977668776',
           email: base.hotlines?.email || loadedSettings?.email || 'contact@slnengineers.com',
           whatsapp: base.hotlines?.whatsapp || loadedSettings?.whatsappNumber || '+91 8977668776',
@@ -214,6 +222,10 @@ export default function ContactPageManager() {
         email: data.hotlines?.email,
         whatsappNumber: data.hotlines?.whatsapp,
         whatsappDefaultMessage: data.hotlines?.whatsappDefaultMessage,
+        businessHours: {
+          weekdays: data.hotlines?.helplineHours,
+          sunday: data.hotlines?.sundayHours,
+        },
         address: {
           street: data.headquarters?.street,
           area: data.headquarters?.area,
@@ -222,6 +234,25 @@ export default function ContactPageManager() {
           pincode: data.headquarters?.pincode,
         },
       };
+      try {
+        const cachedRaw = localStorage.getItem('sln_cached_settings');
+        const cachedParsed = cachedRaw ? JSON.parse(cachedRaw) : {};
+        localStorage.setItem(
+          'sln_cached_settings',
+          JSON.stringify({
+            ...cachedParsed,
+            ...syncedSettings,
+            businessHours: {
+              ...(cachedParsed?.businessHours || {}),
+              ...syncedSettings.businessHours,
+            },
+            address: {
+              ...(cachedParsed?.address || {}),
+              ...syncedSettings.address,
+            },
+          })
+        );
+      } catch {}
       window.dispatchEvent(new CustomEvent('sln_settings_updated', { detail: syncedSettings }));
 
       await fetchApi('/admin/contact', {
@@ -866,6 +897,21 @@ export default function ContactPageManager() {
                         })
                       }
                       placeholder="Mon – Sat: 8:00 AM – 8:30 PM"
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label text-[11px] text-slate-600">Sunday / Weekend Hours (Footer)</label>
+                    <input
+                      type="text"
+                      className="form-input text-xs"
+                      value={data.hotlines?.sundayHours || ''}
+                      onChange={(e) =>
+                        setData({
+                          ...data,
+                          hotlines: { ...data.hotlines, sundayHours: e.target.value },
+                        })
+                      }
+                      placeholder="Sunday: Site Inspection on Request"
                     />
                   </div>
                 </div>

@@ -24,6 +24,7 @@ export const DEFAULT_CONTACT_CONTENT = {
   hotlines: {
     helpline: '+91 8977668776',
     helplineHours: 'Mon – Sat: 8:00 AM – 8:30 PM',
+    sundayHours: 'Sunday: Site Inspection on Request',
     helplineStatus: 'Available',
     emergencyPhone: '+91 8977668776',
     emergencyHours: '24/7 Priority Emergency Hotline',
@@ -200,6 +201,7 @@ const ContactContentSchema = new mongoose.Schema(
     hotlines: {
       helpline: { type: String, default: DEFAULT_CONTACT_CONTENT.hotlines.helpline },
       helplineHours: { type: String, default: DEFAULT_CONTACT_CONTENT.hotlines.helplineHours },
+      sundayHours: { type: String, default: DEFAULT_CONTACT_CONTENT.hotlines.sundayHours },
       helplineStatus: { type: String, default: DEFAULT_CONTACT_CONTENT.hotlines.helplineStatus },
       emergencyPhone: { type: String, default: DEFAULT_CONTACT_CONTENT.hotlines.emergencyPhone },
       emergencyHours: { type: String, default: DEFAULT_CONTACT_CONTENT.hotlines.emergencyHours },

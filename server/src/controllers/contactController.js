@@ -48,6 +48,8 @@ export const updateContactContent = async (req, res) => {
       const companySettingsUpdate = {};
       if (updateData.hotlines) {
         if (updateData.hotlines.helpline !== undefined) companySettingsUpdate.phone = updateData.hotlines.helpline;
+        if (updateData.hotlines.helplineHours !== undefined) companySettingsUpdate['businessHours.weekdays'] = updateData.hotlines.helplineHours;
+        if (updateData.hotlines.sundayHours !== undefined) companySettingsUpdate['businessHours.sunday'] = updateData.hotlines.sundayHours;
         if (updateData.hotlines.emergencyPhone !== undefined) companySettingsUpdate.emergencyPhone = updateData.hotlines.emergencyPhone;
         if (updateData.hotlines.email !== undefined) companySettingsUpdate.email = updateData.hotlines.email;
         if (updateData.hotlines.whatsapp !== undefined) companySettingsUpdate.whatsappNumber = updateData.hotlines.whatsapp;

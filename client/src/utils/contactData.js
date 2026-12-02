@@ -21,6 +21,7 @@ export const DEFAULT_CONTACT_CONTENT = {
   hotlines: {
     helpline: '+91 8977668776',
     helplineHours: 'Mon – Sat: 8:00 AM – 8:30 PM',
+    sundayHours: 'Sunday: Site Inspection on Request',
     helplineStatus: 'Available',
     emergencyPhone: '+91 8977668776',
     emergencyHours: 'Mon – Sat: 8:00 AM – 8:30 PM',
