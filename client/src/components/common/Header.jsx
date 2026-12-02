@@ -5,6 +5,7 @@ import { fetchApi } from '../../utils/api';
 import {
   DEFAULT_NAVBAR_CONFIG,
   DEFAULT_NAV_LINKS,
+  getOrderedNavbarLinks,
 } from '../../utils/navbarData';
 
 const getCachedSettings = () => {
@@ -183,7 +184,7 @@ export default function Header() {
     };
   }, []);
 
-  const navLinks = (navbarConfig.links || DEFAULT_NAV_LINKS).filter((l) => l && l.isActive !== false);
+  const navLinks = getOrderedNavbarLinks(navbarConfig);
   const announcement = navbarConfig.topAnnouncement || DEFAULT_NAVBAR_CONFIG.topAnnouncement;
   const ctas = navbarConfig.headerCtas || DEFAULT_NAVBAR_CONFIG.headerCtas;
   const primaryCtaText =

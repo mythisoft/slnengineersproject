@@ -20,6 +20,10 @@ import { InstagramIcon, FacebookIcon, YoutubeIcon } from './SocialIcons';
 import { fetchApi } from '../../utils/api';
 import { DEFAULT_PILLAR_CARDS } from '../../utils/pillarCardData';
 import { DEFAULT_FOOTER_SPECIALIZED_SERVICES } from '../admin/FooterServicesManager';
+import {
+  DEFAULT_NAVBAR_CONFIG,
+  getFooterQuickLinks,
+} from '../../utils/navbarData';
 
 export const DEFAULT_DEVELOPER_CREDIT = {
   isEnabled: true,
@@ -39,8 +43,35 @@ const getCachedSettings = () => {
   }
 };
 
+const getCachedNavbarConfig = () => {
+  try {
+    const rawNav = localStorage.getItem('sln_cached_navbar_config');
+    if (rawNav) {
+      const parsed = JSON.parse(rawNav);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          ...DEFAULT_NAVBAR_CONFIG,
+          ...parsed,
+        };
+      }
+    }
+    const rawSet = localStorage.getItem('sln_cached_settings');
+    if (rawSet) {
+      const parsedSet = JSON.parse(rawSet);
+      if (parsedSet?.navbarConfig && Object.keys(parsedSet.navbarConfig).length > 0) {
+        return {
+          ...DEFAULT_NAVBAR_CONFIG,
+          ...parsedSet.navbarConfig,
+        };
+      }
+    }
+  } catch {}
+  return DEFAULT_NAVBAR_CONFIG;
+};
+
 export default function Footer() {
   const [settings, setSettings] = useState(getCachedSettings);
+  const [navbarConfig, setNavbarConfig] = useState(getCachedNavbarConfig);
   const [pillarCards, setPillarCards] = useState(() =>
     DEFAULT_PILLAR_CARDS.filter((c) => c && c.isActive !== false)
   );
@@ -75,16 +106,36 @@ export default function Footer() {
   }, [isLogoModalOpen]);
 
   useEffect(() => {
-    fetchApi('/settings')
-      .then((res) => {
-        if (res.success && res.data) {
-          setSettings(res.data);
-          try {
-            localStorage.setItem('sln_cached_settings', JSON.stringify(res.data));
-          } catch {}
-        }
-      })
-      .catch((err) => console.error('Failed to load settings:', err));
+    const applySettings = (data) => {
+      if (!data) return;
+      setSettings(data);
+      try {
+        localStorage.setItem('sln_cached_settings', JSON.stringify(data));
+      } catch {}
+
+      if (data.navbarConfig && Object.keys(data.navbarConfig).length > 0) {
+        const mergedNav = {
+          ...DEFAULT_NAVBAR_CONFIG,
+          ...data.navbarConfig,
+        };
+        setNavbarConfig(mergedNav);
+        try {
+          localStorage.setItem('sln_cached_navbar_config', JSON.stringify(mergedNav));
+        } catch {}
+      }
+    };
+
+    const loadSettings = () => {
+      fetchApi('/settings')
+        .then((res) => {
+          if (res.success && res.data) {
+            applySettings(res.data);
+          }
+        })
+        .catch((err) => console.error('Failed to load settings:', err));
+    };
+
+    loadSettings();
 
     const loadPillars = () => {
       fetchApi('/pillar-cards')
@@ -102,16 +153,25 @@ export default function Footer() {
     loadPillars();
 
     const syncSettings = (e) => {
-      if (e.detail) setSettings(e.detail);
+      if (e.detail) applySettings(e.detail);
+    };
+
+    const syncNavbar = () => {
+      setNavbarConfig(getCachedNavbarConfig());
+      loadSettings();
     };
 
     window.addEventListener('sln_pillar_cards_updated', loadPillars);
     window.addEventListener('sln_settings_updated', syncSettings);
+    window.addEventListener('sln_navbar_updated', syncNavbar);
     return () => {
       window.removeEventListener('sln_pillar_cards_updated', loadPillars);
       window.removeEventListener('sln_settings_updated', syncSettings);
+      window.removeEventListener('sln_navbar_updated', syncNavbar);
     };
   }, []);
+
+  const quickLinks = getFooterQuickLinks(navbarConfig);
 
   const phone = settings?.phone || '+91 8977668776';
   const email = settings?.email || 'contact@slnengineers.com';
@@ -403,36 +463,32 @@ export default function Footer() {
                 <span>Quick Links</span>
               </h4>
               <ul className="flex flex-col gap-2 text-xs sm:text-sm">
-                <li>
-                  <Link to="/about" className="group flex items-center gap-1.5 text-slate-400 hover:text-white hover:translate-x-1 transition-all duration-200 py-0.5">
-                    <ChevronRight size={13} className="text-emerald-400 opacity-60 group-hover:opacity-100 shrink-0" />
-                    <span>Our Heritage</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/services" className="group flex items-center gap-1.5 text-slate-400 hover:text-white hover:translate-x-1 transition-all duration-200 py-0.5">
-                    <ChevronRight size={13} className="text-emerald-400 opacity-60 group-hover:opacity-100 shrink-0" />
-                    <span>Expertise</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/projects" className="group flex items-center gap-1.5 text-slate-400 hover:text-white hover:translate-x-1 transition-all duration-200 py-0.5">
-                    <ChevronRight size={13} className="text-emerald-400 opacity-60 group-hover:opacity-100 shrink-0" />
-                    <span>Success Stories</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/reviews" className="group flex items-center gap-1.5 text-slate-400 hover:text-white hover:translate-x-1 transition-all duration-200 py-0.5">
-                    <ChevronRight size={13} className="text-emerald-400 opacity-60 group-hover:opacity-100 shrink-0" />
-                    <span>Client Trust</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/contact#inspection-form" className="group flex items-center gap-1.5 text-slate-400 hover:text-white hover:translate-x-1 transition-all duration-200 py-0.5 cursor-pointer">
-                    <ChevronRight size={13} className="text-emerald-400 opacity-60 group-hover:opacity-100 shrink-0" />
-                    <span>Site Inspection</span>
-                  </Link>
-                </li>
+                {quickLinks.map((link) => {
+                  const isExternal = link.isExternal || /^https?:\/\//i.test(link.path);
+                  return (
+                    <li key={link.id || `${link.path}-${link.name}`}>
+                      {isExternal ? (
+                        <a
+                          href={link.path}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group flex items-center gap-1.5 text-slate-400 hover:text-white hover:translate-x-1 transition-all duration-200 py-0.5"
+                        >
+                          <ChevronRight size={13} className="text-emerald-400 opacity-60 group-hover:opacity-100 shrink-0" />
+                          <span>{link.name}</span>
+                        </a>
+                      ) : (
+                        <Link
+                          to={link.path}
+                          className="group flex items-center gap-1.5 text-slate-400 hover:text-white hover:translate-x-1 transition-all duration-200 py-0.5"
+                        >
+                          <ChevronRight size={13} className="text-emerald-400 opacity-60 group-hover:opacity-100 shrink-0" />
+                          <span>{link.name}</span>
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 

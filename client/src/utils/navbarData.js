@@ -20,6 +20,57 @@ export const DEFAULT_NAVBAR_CONFIG = {
   },
 };
 
+// Public routes present in App.jsx
+export const VALID_PUBLIC_BASE_PATHS = new Set([
+  '/',
+  '/about',
+  '/services',
+  '/projects',
+  '/reviews',
+  '/review',
+  '/scan-review',
+  '/contact',
+  '/privacy-policy',
+  '/terms-of-service',
+]);
+
+export function isValidPublicPagePath(path, isExternal = false) {
+  if (!path || typeof path !== 'string') return false;
+  const trimmed = path.trim();
+  if (!trimmed) return false;
+  if (isExternal || /^https?:\/\//i.test(trimmed)) return true;
+  if (!trimmed.startsWith('/')) return false;
+
+  const basePath = trimmed.split('#')[0].split('?')[0].replace(/\/+$/, '') || '/';
+  if (VALID_PUBLIC_BASE_PATHS.has(basePath)) return true;
+  if (basePath.startsWith('/projects/') || basePath.startsWith('/scan-review/')) return true;
+  return false;
+}
+
+export function getOrderedNavbarLinks(navbarConfig) {
+  const rawLinks =
+    Array.isArray(navbarConfig?.links) && navbarConfig.links.length > 0
+      ? navbarConfig.links
+      : DEFAULT_NAV_LINKS;
+
+  return rawLinks
+    .map((link, idx) => ({ link, idx }))
+    .filter(({ link }) => link && link.isActive !== false && link.name && link.path)
+    .sort((a, b) => {
+      const orderA = typeof a.link.order === 'number' ? a.link.order : a.idx + 1;
+      const orderB = typeof b.link.order === 'number' ? b.link.order : b.idx + 1;
+      if (orderA !== orderB) return orderA - orderB;
+      return a.idx - b.idx;
+    })
+    .map(({ link }) => link);
+}
+
+export function getFooterQuickLinks(navbarConfig) {
+  return getOrderedNavbarLinks(navbarConfig).filter((link) =>
+    isValidPublicPagePath(link.path, link.isExternal)
+  );
+}
+
 // Common navigation path presets for easy 1-click selection in Admin
 export const NAV_PATH_PRESETS = [
   { label: 'Homepage (Overview)', path: '/' },

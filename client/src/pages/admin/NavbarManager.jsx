@@ -237,7 +237,7 @@ export default function NavbarManager() {
             Navbar Links &amp; Menu Names Management
           </h1>
           <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
-            Rename navigation links, reorder menu tabs, show or hide pages, and customize header call-to-actions. Changes update instantly across all desktop and mobile pages.
+            Rename navigation links, reorder menu tabs, show or hide pages, and customize header call-to-actions. Changes update instantly across the header navbar and Footer Quick Links.
           </p>
         </div>
 
