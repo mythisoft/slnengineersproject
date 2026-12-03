@@ -1,8 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Save, CheckCircle, Shield, ShieldCheck, Upload, Palette, RotateCcw, Eye, ArrowRight, Menu, PhoneCall, Code2, Trash2, ExternalLink } from 'lucide-react';
+import { Settings, Save, CheckCircle, Shield, ShieldCheck, Upload, Palette, RotateCcw, Eye, ArrowRight, Menu, PhoneCall, Code2, Trash2, ExternalLink, Type } from 'lucide-react';
 import { fetchApi } from '../../utils/api';
 import FooterServicesManager from '../../components/admin/FooterServicesManager';
+import {
+  DEFAULT_LOGO_TYPOGRAPHY,
+  LOGO_FONT_FAMILIES,
+  LOGO_FONT_WEIGHTS,
+  LOGO_FONT_STYLES,
+  LOGO_SIZE_PRESETS,
+  getLogoNameStyles,
+} from '../../utils/logoBranding';
 
 const COLOR_PRESETS = [
   { label: 'SLN Green', value: '#029746' },
@@ -38,11 +46,17 @@ export default function CompanySettingsPage() {
             openInNewTab: true,
           };
           const updated = {
+            ...DEFAULT_LOGO_TYPOGRAPHY,
             ...res.data,
             logoUrl: res.data.logoUrl || '/sln-logo.png',
             brandNameLine1: res.data.brandNameLine1 || 'SLN ENGINEERS',
             brandNameLine2: res.data.brandNameLine2 || 'PROJECTS PVT. LTD.',
             logoNameColor: res.data.logoNameColor || '#029746',
+            logoNameFontSize: res.data.logoNameFontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameFontSize,
+            logoNameLine2FontSize: res.data.logoNameLine2FontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameLine2FontSize,
+            logoNameFontFamily: res.data.logoNameFontFamily || DEFAULT_LOGO_TYPOGRAPHY.logoNameFontFamily,
+            logoNameFontStyle: res.data.logoNameFontStyle || DEFAULT_LOGO_TYPOGRAPHY.logoNameFontStyle,
+            logoNameFontWeight: res.data.logoNameFontWeight || DEFAULT_LOGO_TYPOGRAPHY.logoNameFontWeight,
             footerDeveloperCredit: {
               ...defaultCredit,
               ...(res.data.footerDeveloperCredit || {}),
@@ -266,24 +280,29 @@ export default function CompanySettingsPage() {
               </div>
 
               {/* Brand Typography Preview */}
-              <div className="flex flex-col justify-center select-none">
-                <div className="leading-none">
-                  <span
-                    style={{ color: settings.logoNameColor || '#029746' }}
-                    className="text-lg font-black tracking-tight font-heading"
-                  >
-                    {settings.brandNameLine1 || 'SLN ENGINEERS'}
-                  </span>
-                </div>
-                <div className="mt-1 leading-none">
-                  <span
-                    style={{ color: settings.logoNameColor || '#029746' }}
-                    className="text-[11px] font-bold tracking-[0.18em] uppercase font-heading"
-                  >
-                    {settings.brandNameLine2 || 'PROJECTS PVT. LTD.'}
-                  </span>
-                </div>
-              </div>
+              {(() => {
+                const { line1Style, line2Style } = getLogoNameStyles(settings, { responsive: false });
+                return (
+                  <div className="flex flex-col justify-center select-none">
+                    <div className="leading-none">
+                      <span
+                        style={line1Style}
+                        className="tracking-tight"
+                      >
+                        {settings.brandNameLine1 || 'SLN ENGINEERS'}
+                      </span>
+                    </div>
+                    <div className="mt-1 leading-none">
+                      <span
+                        style={line2Style}
+                        className="tracking-[0.18em] uppercase"
+                      >
+                        {settings.brandNameLine2 || 'PROJECTS PVT. LTD.'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
@@ -457,6 +476,239 @@ export default function CompanySettingsPage() {
               <span className="text-[10.5px] text-slate-400 mt-0.5 block">
                 Displayed underneath line 1 with wide tracking uppercase.
               </span>
+            </div>
+          </div>
+
+          {/* 4. Logo Name Typography (Font Size & Font Style CRUD) */}
+          <div className="pt-4 border-t border-slate-100 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                  <Type size={14} className="text-sky-600" />
+                  <span>Logo Name Font Size &amp; Font Style</span>
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Customize the font family, size (px), weight, and italic style of your logo name across the navbar and footer.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    ...DEFAULT_LOGO_TYPOGRAPHY,
+                  }))
+                }
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer self-start sm:self-auto"
+                title="Reset font size & style back to defaults"
+              >
+                <RotateCcw size={12} />
+                <span>Reset Typography</span>
+              </button>
+            </div>
+
+            {/* Font Size Controls */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  Quick Size Presets
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {LOGO_SIZE_PRESETS.map((preset) => {
+                    const isSelected =
+                      Number(settings.logoNameFontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameFontSize) === preset.line1 &&
+                      Number(settings.logoNameLine2FontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameLine2FontSize) === preset.line2;
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            logoNameFontSize: preset.line1,
+                            logoNameLine2FontSize: preset.line2,
+                          }))
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {preset.label} ({preset.line1}px / {preset.line2}px)
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-bold text-slate-800">Line 1 Font Size (px)</label>
+                    <span className="text-xs font-mono font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">
+                      {settings.logoNameFontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameFontSize}px
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="range"
+                      min="14"
+                      max="30"
+                      step="1"
+                      value={settings.logoNameFontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameFontSize}
+                      onChange={(e) =>
+                        setSettings({ ...settings, logoNameFontSize: Number(e.target.value) })
+                      }
+                      className="flex-1 accent-sky-600 cursor-pointer"
+                    />
+                    <input
+                      type="number"
+                      min="12"
+                      max="34"
+                      value={settings.logoNameFontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameFontSize}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          logoNameFontSize: Math.min(34, Math.max(12, Number(e.target.value) || 20)),
+                        })
+                      }
+                      className="form-input w-16 text-xs text-center font-mono font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-bold text-slate-800">Line 2 Font Size (px)</label>
+                    <span className="text-xs font-mono font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">
+                      {settings.logoNameLine2FontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameLine2FontSize}px
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="range"
+                      min="8"
+                      max="18"
+                      step="1"
+                      value={settings.logoNameLine2FontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameLine2FontSize}
+                      onChange={(e) =>
+                        setSettings({ ...settings, logoNameLine2FontSize: Number(e.target.value) })
+                      }
+                      className="flex-1 accent-sky-600 cursor-pointer"
+                    />
+                    <input
+                      type="number"
+                      min="8"
+                      max="20"
+                      value={settings.logoNameLine2FontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameLine2FontSize}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          logoNameLine2FontSize: Math.min(20, Math.max(8, Number(e.target.value) || 11)),
+                        })
+                      }
+                      className="form-input w-16 text-xs text-center font-mono font-bold"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Font Family Selection */}
+            <div className="space-y-2">
+              <label className="form-label text-xs font-bold text-slate-800 block">
+                Font Family (Style)
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {LOGO_FONT_FAMILIES.map((font) => {
+                  const isSelected =
+                    (settings.logoNameFontFamily || DEFAULT_LOGO_TYPOGRAPHY.logoNameFontFamily).toLowerCase() ===
+                    font.value.toLowerCase();
+                  return (
+                    <button
+                      key={font.value}
+                      type="button"
+                      onClick={() => setSettings({ ...settings, logoNameFontFamily: font.value })}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                          : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800'
+                      }`}
+                    >
+                      <div
+                        style={{ fontFamily: font.css }}
+                        className="text-xs font-bold truncate"
+                      >
+                        {font.label}
+                      </div>
+                      <div
+                        className={`text-[10px] mt-0.5 ${
+                          isSelected ? 'text-sky-300' : 'text-slate-400'
+                        }`}
+                      >
+                        {font.tag}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Font Weight & Italic Style */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="form-label text-xs font-bold text-slate-800 block mb-1.5">
+                  Font Weight (Thickness)
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {LOGO_FONT_WEIGHTS.map((w) => {
+                    const isSelected =
+                      String(settings.logoNameFontWeight || DEFAULT_LOGO_TYPOGRAPHY.logoNameFontWeight) === w.value;
+                    return (
+                      <button
+                        key={w.value}
+                        type="button"
+                        onClick={() => setSettings({ ...settings, logoNameFontWeight: w.value })}
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {w.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="form-label text-xs font-bold text-slate-800 block mb-1.5">
+                  Font Style (Normal / Italic)
+                </label>
+                <div className="flex gap-2">
+                  {LOGO_FONT_STYLES.map((st) => {
+                    const isSelected =
+                      (settings.logoNameFontStyle || DEFAULT_LOGO_TYPOGRAPHY.logoNameFontStyle) === st.value;
+                    return (
+                      <button
+                        key={st.value}
+                        type="button"
+                        onClick={() => setSettings({ ...settings, logoNameFontStyle: st.value })}
+                        style={{ fontStyle: st.value }}
+                        className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {st.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>

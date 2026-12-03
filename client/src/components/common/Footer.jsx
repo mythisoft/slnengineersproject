@@ -24,6 +24,7 @@ import {
   DEFAULT_NAVBAR_CONFIG,
   getFooterQuickLinks,
 } from '../../utils/navbarData';
+import { getLogoNameStyles } from '../../utils/logoBranding';
 
 export const DEFAULT_DEVELOPER_CREDIT = {
   isEnabled: true,
@@ -81,6 +82,7 @@ export default function Footer() {
   const brandNameLine1 = settings?.brandNameLine1 || 'SLN ENGINEERS';
   const brandNameLine2 = settings?.brandNameLine2 || 'PROJECTS PVT. LTD.';
   const logoNameColor = settings?.logoNameColor || '#029746';
+  const { line1Style, line2Style } = getLogoNameStyles(settings, { scale: 0.92 });
 
   const devCredit = {
     ...DEFAULT_DEVELOPER_CREDIT,
@@ -294,14 +296,14 @@ export default function Footer() {
                 </button>
                 <Link to="/" className="select-none group focus:outline-hidden pr-2">
                   <span
-                    style={{ color: logoNameColor }}
-                    className="block text-base sm:text-lg font-black tracking-tight font-heading group-hover:opacity-90 transition-opacity leading-tight"
+                    style={line1Style}
+                    className="block tracking-tight group-hover:opacity-90 transition-opacity leading-tight"
                   >
                     {brandNameLine1}
                   </span>
                   <span
-                    style={{ color: logoNameColor }}
-                    className="mt-0.5 block text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase font-heading group-hover:opacity-90 transition-opacity"
+                    style={line2Style}
+                    className="mt-0.5 block tracking-[0.2em] uppercase group-hover:opacity-90 transition-opacity"
                   >
                     {brandNameLine2}
                   </span>
@@ -722,14 +724,14 @@ export default function Footer() {
 
             {/* Brand Typography */}
             <h3
-              style={{ color: logoNameColor }}
-              className="text-xl sm:text-2xl font-black tracking-tight font-heading mt-3"
+              style={{ ...line1Style, fontSize: undefined }}
+              className="text-xl sm:text-2xl tracking-tight mt-3"
             >
               {brandNameLine1}
             </h3>
             <p
-              style={{ color: logoNameColor }}
-              className="text-xs sm:text-sm font-bold uppercase tracking-widest mt-1"
+              style={{ ...line2Style, fontSize: undefined }}
+              className="text-xs sm:text-sm uppercase tracking-widest mt-1"
             >
               {brandNameLine2}
             </p>

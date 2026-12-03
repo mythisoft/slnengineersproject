@@ -32,6 +32,26 @@ const companySettingsSchema = new mongoose.Schema(
       type: String,
       default: '#029746',
     },
+    logoNameFontSize: {
+      type: Number,
+      default: 20,
+    },
+    logoNameLine2FontSize: {
+      type: Number,
+      default: 11,
+    },
+    logoNameFontFamily: {
+      type: String,
+      default: 'Space Grotesk',
+    },
+    logoNameFontStyle: {
+      type: String,
+      default: 'normal',
+    },
+    logoNameFontWeight: {
+      type: String,
+      default: '900',
+    },
     phone: {
       type: String,
       default: '+91 8977668776',
