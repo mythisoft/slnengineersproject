@@ -31,6 +31,7 @@ export default function CompanySettingsPage() {
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [activeTab, setActiveTab] = useState('branding'); // 'branding' | 'qr-links' | 'footer'
   const logoInputRef = useRef(null);
 
   useEffect(() => {
@@ -137,112 +138,148 @@ export default function CompanySettingsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Company Settings & Branding</h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Configure official company details, brand assets, review domain, and marketing metrics.
-        </p>
+    <div className="space-y-6 max-w-6xl pb-12">
+      {/* Top Header with Primary Save Action */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-[#029746] border border-emerald-200">
+              Global Configuration
+            </span>
+            <span className="text-xs text-slate-400">•</span>
+            <span className="text-xs font-semibold text-slate-500">Live Site Synced</span>
+          </div>
+          <h1 className="text-2xl font-extrabold text-slate-900 mt-1">Company Settings &amp; Branding</h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Configure logo branding, typography, company identity, QR domains, and footer credits.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline btn-sm text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <ExternalLink size={14} />
+            <span>View Live Site</span>
+          </a>
+          <button
+            type="submit"
+            form="company-settings-form"
+            disabled={saving}
+            className="btn btn-primary btn-sm text-xs flex items-center gap-1.5 shadow-sm font-bold cursor-pointer"
+          >
+            <Save size={15} />
+            <span>{saving ? 'Saving...' : 'Save Settings'}</span>
+          </button>
+        </div>
       </div>
 
       {savedSuccess && (
-        <div className="bg-emerald-50 text-emerald-800 p-4 rounded-xl text-xs border border-emerald-200 flex items-center gap-2">
-          <CheckCircle size={16} className="text-emerald-600" />
-          <span>Company settings saved and updated across public website and review tokens!</span>
+        <div className="bg-emerald-50 text-emerald-800 p-4 rounded-xl text-xs border border-emerald-200 flex items-center gap-2 shadow-2xs">
+          <CheckCircle size={16} className="text-emerald-600 shrink-0" />
+          <span>Company settings saved and updated across the public website and review tokens!</span>
         </div>
       )}
 
-      {/* Quick Jump to Hero Trust Metrics */}
-      <div className="p-4 bg-gradient-to-r from-sky-50 to-emerald-50 border border-sky-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0284c7] text-white flex items-center justify-center shrink-0 shadow-xs">
-            <ShieldCheck size={20} />
-          </div>
-          <div>
-            <div className="font-bold text-slate-900 text-xs">Hero Trust Metrics & Guarantee Badges (8 Tiles)</div>
-            <div className="text-[11px] text-slate-600 mt-0.5">
-              Customize 40+ Yrs, 1,450+ Projects, IS Standards, Warranty options, and Chemical Matrix tiles.
-            </div>
-          </div>
-        </div>
+      {/* Compact 3-Column Related Admin Modules */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         <Link
           to="/admin/trust-metrics"
-          className="btn btn-secondary btn-sm text-xs flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
+          className="group p-4 bg-white hover:bg-sky-50/50 border border-slate-200 hover:border-sky-300 rounded-2xl flex items-center justify-between gap-3 transition-all shadow-2xs"
         >
-          <span>Manage Hero Metrics</span>
-          <ArrowRight size={13} />
-        </Link>
-      </div>
-
-      {/* Quick Jump to Navbar & Header Links */}
-      <div className="p-4 bg-gradient-to-r from-emerald-50 to-sky-50 border border-emerald-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Menu size={20} />
-          </div>
-          <div>
-            <div className="font-bold text-slate-900 text-xs">Navbar Names, Menu Links &amp; Header CTAs</div>
-            <div className="text-[11px] text-slate-600 mt-0.5">
-              Rename menu tabs, change page links, reorder tabs, or customize the top announcement bar.
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#0284c7] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <ShieldCheck size={19} />
+            </div>
+            <div className="min-w-0">
+              <div className="font-bold text-slate-900 text-xs truncate">Hero Trust Metrics</div>
+              <div className="text-[11px] text-slate-500 truncate">8 guarantee &amp; chemical tiles</div>
             </div>
           </div>
-        </div>
+          <ArrowRight size={15} className="text-slate-400 group-hover:text-sky-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+        </Link>
+
         <Link
           to="/admin/navbar"
-          className="btn btn-primary btn-sm text-xs flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer font-bold"
+          className="group p-4 bg-white hover:bg-emerald-50/50 border border-slate-200 hover:border-emerald-300 rounded-2xl flex items-center justify-between gap-3 transition-all shadow-2xs"
         >
-          <span>Manage Navbar Links</span>
-          <ArrowRight size={13} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <Menu size={19} />
+            </div>
+            <div className="min-w-0">
+              <div className="font-bold text-slate-900 text-xs truncate">Navbar &amp; Header Links</div>
+              <div className="text-[11px] text-slate-500 truncate">Menu order, names &amp; footer sync</div>
+            </div>
+          </div>
+          <ArrowRight size={15} className="text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+        </Link>
+
+        <Link
+          to="/admin/contact"
+          className="group p-4 bg-white hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-300 rounded-2xl flex items-center justify-between gap-3 transition-all shadow-2xs"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <PhoneCall size={19} />
+            </div>
+            <div className="min-w-0">
+              <div className="font-bold text-slate-900 text-xs truncate">Contact &amp; Operating Hours</div>
+              <div className="text-[11px] text-slate-500 truncate">Phones, WhatsApp, HQ &amp; hours</div>
+            </div>
+          </div>
+          <ArrowRight size={15} className="text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all shrink-0" />
         </Link>
       </div>
 
-      {/* Quick Jump to Footer Developer Credit */}
-      <div className="p-4 bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Code2 size={20} />
-          </div>
-          <div>
-            <div className="font-bold text-slate-900 text-xs">Footer Developer &amp; Technology Partner Credit</div>
-            <div className="text-[11px] text-slate-600 mt-0.5">
-              Manage "Mythisoft Innovations Pvt. Ltd." attribution, target website link, and partner badge in the footer.
-            </div>
-          </div>
-        </div>
-        <a
-          href="#footer-developer-credit"
-          className="btn btn-secondary btn-sm text-xs flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer font-bold"
+      {/* Organized Section Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200">
+        <button
+          type="button"
+          onClick={() => setActiveTab('branding')}
+          className={`py-2.5 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+            activeTab === 'branding'
+              ? 'border-[#029746] text-[#029746]'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
         >
-          <span>Configure Credit</span>
-          <ArrowRight size={13} />
-        </a>
+          <Palette size={14} />
+          <span>Branding, Logo &amp; Identity</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('qr-links')}
+          className={`py-2.5 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+            activeTab === 'qr-links'
+              ? 'border-[#029746] text-[#029746]'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <ExternalLink size={14} />
+          <span>QR Review &amp; External Links</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('footer')}
+          className={`py-2.5 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+            activeTab === 'footer'
+              ? 'border-[#029746] text-[#029746]'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Code2 size={14} />
+          <span>Footer Credits &amp; Service Links</span>
+        </button>
       </div>
 
-      {/* Quick Jump to Footer Specialized Services Links (CRUD) */}
-      <div className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#029746] text-white flex items-center justify-center shrink-0 shadow-xs">
-            <ExternalLink size={20} />
-          </div>
-          <div>
-            <div className="font-bold text-slate-900 text-xs">Footer Specialized Services Links (CRUD)</div>
-            <div className="text-[11px] text-slate-600 mt-0.5">
-              Manage the 5 Specialized Services links, custom URLs, active toggles, and "View All 14+ Specialized Services" CTA in the public footer.
-            </div>
-          </div>
-        </div>
-        <a
-          href="#footer-specialized-services"
-          className="btn btn-primary btn-sm text-xs flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer font-bold"
-        >
-          <span>Manage Footer Links</span>
-          <ArrowRight size={13} />
-        </a>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-6 text-xs">
+      <form id="company-settings-form" onSubmit={handleSubmit} className="space-y-6 text-xs">
         {/* Logo, Brand Name & Color Customization (Admin Selectable) */}
-        <div className="card p-6 bg-white border-slate-200 space-y-6">
+        <div className={`card p-6 bg-white border-slate-200 space-y-6 ${activeTab !== 'branding' ? 'hidden' : ''}`}>
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <h3 className="font-bold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
@@ -711,7 +748,7 @@ export default function CompanySettingsPage() {
         </div>
 
         {/* Core Identity */}
-        <div className="card p-6 bg-white border-slate-200 space-y-4">
+        <div className={`card p-6 bg-white border-slate-200 space-y-4 ${activeTab !== 'branding' ? 'hidden' : ''}`}>
           <h3 className="font-bold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
             <Shield size={16} className="text-sky-700" /> Brand Identity
           </h3>
@@ -751,31 +788,8 @@ export default function CompanySettingsPage() {
           </div>
         </div>
 
-        {/* Contact Coordinates Notice - Moved to Contact Page Manager */}
-        <div className="card p-6 bg-gradient-to-r from-sky-50/80 via-blue-50/60 to-indigo-50/80 border-sky-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
-              <PhoneCall size={20} />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-sm">
-                Contact &amp; Operational Coordinates
-              </h3>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed max-w-xl">
-                Main office phone, emergency leakage helpline, email, WhatsApp direct number &amp; pre-filled chat message, and physical headquarters address are now centrally managed under <strong>Hotlines, Direct</strong> in the Contact Page Manager.
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/admin/contact"
-            className="btn btn-primary text-xs shrink-0 self-start sm:self-center flex items-center gap-2 shadow-xs"
-          >
-            Manage in Contact Page <ArrowRight size={14} />
-          </Link>
-        </div>
-
         {/* QR Review Domain & URLs */}
-        <div className="card p-6 bg-white border-slate-200 space-y-4">
+        <div className={`card p-6 bg-white border-slate-200 space-y-4 ${activeTab !== 'qr-links' ? 'hidden' : ''}`}>
           <h3 className="font-bold text-slate-900 text-sm uppercase tracking-wider">
             QR Review System & External Links
           </h3>
@@ -808,7 +822,7 @@ export default function CompanySettingsPage() {
         </div>
 
         {/* Footer Developer & Technology Partner Credit (Simple CRUD) */}
-        <div id="footer-developer-credit" className="card p-6 bg-white border-slate-200 space-y-5 scroll-mt-24 shadow-xs">
+        <div id="footer-developer-credit" className={`card p-6 bg-white border-slate-200 space-y-5 scroll-mt-24 shadow-xs ${activeTab !== 'footer' ? 'hidden' : ''}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
               <h3 className="font-bold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
@@ -1078,9 +1092,11 @@ export default function CompanySettingsPage() {
       </form>
 
       {/* Footer Specialized Services Links Manager (Full CRUD) */}
-      <div id="footer-specialized-services" className="space-y-4 pt-4">
-        <FooterServicesManager />
-      </div>
+      {activeTab === 'footer' && (
+        <div id="footer-specialized-services" className="space-y-4 pt-2">
+          <FooterServicesManager />
+        </div>
+      )}
     </div>
   );
 }
