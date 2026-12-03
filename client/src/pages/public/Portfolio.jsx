@@ -445,7 +445,7 @@ export default function Portfolio() {
             </div>
           </div>
 
-          {/* Right Visual: Architectural Villa SVG with 'Built to Last' script */}
+          {/* Right Visual: Architectural Villa SVG */}
           <div className="relative shrink-0 w-full max-w-sm sm:max-w-md lg:max-w-lg scroll-reveal-right delay-300 mt-4 lg:mt-0 mx-auto lg:mx-0">
             <div className="relative rounded-2xl overflow-hidden border border-sky-400/30 shadow-2xl bg-gradient-to-br from-slate-900/80 to-sky-950/90 backdrop-blur-xs group hover:-translate-y-1 hover:shadow-2xl hover:border-sky-400/60 transition-all duration-500">
               <svg viewBox="0 0 520 320" className="w-full h-auto object-cover max-h-[200px] sm:max-h-none" xmlns="http://www.w3.org/2000/svg">
@@ -498,21 +498,6 @@ export default function Portfolio() {
                 <rect x="295" y="145" width="130" height="18" fill="#e0f2fe" opacity="0.65" stroke="#38bdf8" strokeWidth="0.8" />
                 <polygon points="0,270 520,250 520,320 0,320" fill="#15803d" />
                 <polygon points="0,290 520,275 520,320 0,320" fill="#166534" />
-                <g transform="translate(425, 175) rotate(-12)">
-                  <text
-                    x="0"
-                    y="0"
-                    textAnchor="middle"
-                    fill="#ffffff"
-                    fontSize="28"
-                    fontFamily="cursive, Georgia, serif"
-                    fontWeight="bold"
-                    letterSpacing="1"
-                    filter="drop-shadow(0px 3px 6px rgba(0,0,0,0.6))"
-                  >
-                    Built to Last
-                  </text>
-                </g>
               </svg>
 
               <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-full border border-sky-400/30 flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-bold text-sky-300">
