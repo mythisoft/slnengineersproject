@@ -329,13 +329,13 @@ export default function Footer() {
                 <Link to="/" className="select-none group focus:outline-hidden pr-2">
                   <span
                     style={line1Style}
-                    className="block tracking-tight group-hover:opacity-90 transition-opacity leading-tight"
+                    className="block group-hover:opacity-90 transition-opacity leading-tight"
                   >
                     {brandNameLine1}
                   </span>
                   <span
                     style={line2Style}
-                    className="mt-0.5 block tracking-[0.2em] uppercase group-hover:opacity-90 transition-opacity"
+                    className="mt-0.5 block uppercase group-hover:opacity-90 transition-opacity leading-tight"
                   >
                     {brandNameLine2}
                   </span>

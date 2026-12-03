@@ -34,11 +34,11 @@ const companySettingsSchema = new mongoose.Schema(
     },
     logoNameFontSize: {
       type: Number,
-      default: 20,
+      default: 18,
     },
     logoNameLine2FontSize: {
       type: Number,
-      default: 11,
+      default: 18,
     },
     logoNameFontFamily: {
       type: String,

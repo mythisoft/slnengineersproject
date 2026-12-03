@@ -335,7 +335,7 @@ export default function Header() {
               <div className="leading-none">
                 <span
                   style={line1Style}
-                  className="tracking-tight group-hover:opacity-90 transition-opacity"
+                  className="group-hover:opacity-90 transition-opacity"
                 >
                   {brandNameLine1}
                 </span>
@@ -345,7 +345,7 @@ export default function Header() {
               <div className="mt-1 leading-none">
                 <span
                   style={line2Style}
-                  className="tracking-[0.18em] uppercase group-hover:opacity-90 transition-opacity"
+                  className="uppercase group-hover:opacity-90 transition-opacity"
                 >
                   {brandNameLine2}
                 </span>

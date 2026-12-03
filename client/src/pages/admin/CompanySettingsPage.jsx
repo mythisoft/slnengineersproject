@@ -285,17 +285,14 @@ export default function CompanySettingsPage() {
                 return (
                   <div className="flex flex-col justify-center select-none">
                     <div className="leading-none">
-                      <span
-                        style={line1Style}
-                        className="tracking-tight"
-                      >
+                      <span style={line1Style}>
                         {settings.brandNameLine1 || 'SLN ENGINEERS'}
                       </span>
                     </div>
                     <div className="mt-1 leading-none">
                       <span
                         style={line2Style}
-                        className="tracking-[0.18em] uppercase"
+                        className="uppercase"
                       >
                         {settings.brandNameLine2 || 'PROJECTS PVT. LTD.'}
                       </span>
@@ -588,8 +585,8 @@ export default function CompanySettingsPage() {
                   <div className="flex items-center gap-3">
                     <input
                       type="range"
-                      min="8"
-                      max="18"
+                      min="12"
+                      max="30"
                       step="1"
                       value={settings.logoNameLine2FontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameLine2FontSize}
                       onChange={(e) =>
@@ -600,12 +597,12 @@ export default function CompanySettingsPage() {
                     <input
                       type="number"
                       min="8"
-                      max="20"
+                      max="34"
                       value={settings.logoNameLine2FontSize ?? DEFAULT_LOGO_TYPOGRAPHY.logoNameLine2FontSize}
                       onChange={(e) =>
                         setSettings({
                           ...settings,
-                          logoNameLine2FontSize: Math.min(20, Math.max(8, Number(e.target.value) || 11)),
+                          logoNameLine2FontSize: Math.min(34, Math.max(8, Number(e.target.value) || 18)),
                         })
                       }
                       className="form-input w-16 text-xs text-center font-mono font-bold"

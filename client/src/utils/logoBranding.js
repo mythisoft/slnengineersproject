@@ -1,6 +1,6 @@
 export const DEFAULT_LOGO_TYPOGRAPHY = {
-  logoNameFontSize: 20,
-  logoNameLine2FontSize: 11,
+  logoNameFontSize: 18,
+  logoNameLine2FontSize: 18,
   logoNameFontFamily: 'Space Grotesk',
   logoNameFontStyle: 'normal',
   logoNameFontWeight: '900',
@@ -70,10 +70,10 @@ export const LOGO_FONT_STYLES = [
 ];
 
 export const LOGO_SIZE_PRESETS = [
-  { label: 'Compact', line1: 16, line2: 9 },
-  { label: 'Default', line1: 20, line2: 11 },
-  { label: 'Large', line1: 24, line2: 12 },
-  { label: 'Extra Large', line1: 28, line2: 14 },
+  { label: 'Compact', line1: 15, line2: 15 },
+  { label: 'Default', line1: 18, line2: 18 },
+  { label: 'Large', line1: 22, line2: 22 },
+  { label: 'Extra Large', line1: 26, line2: 26 },
 ];
 
 export function resolveLogoFontFamilyCss(fontFamilyName) {
@@ -105,7 +105,7 @@ export function getLogoNameStyles(settings, { responsive = true, scale = 1 } = {
     ? `clamp(${Math.max(13, Math.round(size1 * 0.82))}px, 2vw, ${size1}px)`
     : `${size1}px`;
   const fontSize2 = responsive
-    ? `clamp(${Math.max(8, Math.round(size2 * 0.85))}px, 1.1vw, ${size2}px)`
+    ? `clamp(${Math.max(11, Math.round(size2 * 0.82))}px, 1.8vw, ${size2}px)`
     : `${size2}px`;
 
   return {
@@ -115,13 +115,15 @@ export function getLogoNameStyles(settings, { responsive = true, scale = 1 } = {
       fontStyle,
       fontWeight,
       fontSize: fontSize1,
+      letterSpacing: '0.04em',
     },
     line2Style: {
       color,
       fontFamily,
       fontStyle,
-      fontWeight: fontWeight === '900' ? '800' : fontWeight,
+      fontWeight,
       fontSize: fontSize2,
+      letterSpacing: '0.04em',
     },
   };
 }
