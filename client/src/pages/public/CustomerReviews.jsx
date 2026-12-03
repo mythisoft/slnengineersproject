@@ -25,6 +25,7 @@ export default function CustomerReviews() {
   const [reviewsData, setReviewsData] = useState(null);
   const [settings, setSettings] = useState(null);
   const [customerQr, setCustomerQr] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [isQrFlipped, setIsQrFlipped] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -45,23 +46,29 @@ export default function CustomerReviews() {
   }, []);
 
   useEffect(() => {
-    fetchApi('/reviews')
-      .then((res) => {
-        if (res.success && res.data) setReviewsData(res.data);
-      })
-      .catch((e) => console.error('Failed to load reviews:', e));
+    let isMounted = true;
+    setLoading(true);
 
-    fetchApi('/settings')
-      .then((res) => {
-        if (res.success && res.data) setSettings(res.data);
+    Promise.allSettled([
+      fetchApi('/reviews'),
+      fetchApi('/settings'),
+      fetchApi('/reviews/universal-qr'),
+    ])
+      .then(([reviewsRes, settingsRes, qrRes]) => {
+        if (!isMounted) return;
+        if (reviewsRes.status === 'fulfilled' && reviewsRes.value?.success && reviewsRes.value?.data) {
+          setReviewsData(reviewsRes.value.data);
+        }
+        if (settingsRes.status === 'fulfilled' && settingsRes.value?.success && settingsRes.value?.data) {
+          setSettings(settingsRes.value.data);
+        }
+        if (qrRes.status === 'fulfilled' && qrRes.value?.success && qrRes.value?.data) {
+          setCustomerQr(qrRes.value.data);
+        }
       })
-      .catch((e) => console.error('Failed to load settings:', e));
-
-    fetchApi('/reviews/universal-qr')
-      .then((res) => {
-        if (res.success && res.data) setCustomerQr(res.data);
-      })
-      .catch((e) => console.error('Failed to load universal QR:', e));
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
 
     const handleReviewsUpdated = () => {
       fetchApi('/reviews')
@@ -77,7 +84,10 @@ export default function CustomerReviews() {
     } catch {}
 
     window.addEventListener('sln_reviews_updated', handleReviewsUpdated);
-    return () => window.removeEventListener('sln_reviews_updated', handleReviewsUpdated);
+    return () => {
+      isMounted = false;
+      window.removeEventListener('sln_reviews_updated', handleReviewsUpdated);
+    };
   }, []);
 
   const displayedReviews = useMemo(() => {
@@ -98,7 +108,7 @@ export default function CustomerReviews() {
 
   // High-performance IntersectionObserver for scroll animations
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (typeof window === 'undefined' || loading) return undefined;
 
     const revealSelectors = '.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right, .scroll-reveal-scale, .scroll-reveal-blur, .scroll-reveal-pop';
 
@@ -137,7 +147,7 @@ export default function CustomerReviews() {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [displayedReviews.length]);
+  }, [loading, displayedReviews.length]);
 
   const phone = settings?.phone || '+91 89776 68777';
   const whatsapp = settings?.whatsappNumber || '+918977668776';
@@ -171,6 +181,40 @@ export default function CustomerReviews() {
     `https://api.qrserver.com/v1/create-qr-code/?size=450x450&margin=2&color=000000&data=${encodeURIComponent(customerReviewUrl)}`;
 
   const pageContent = { ...DEFAULT_REVIEWS_HERO, ...(settings?.reviewsPageContent || {}) };
+
+  if (loading) {
+    return (
+      <div className="reviews-page bg-slate-50/70 text-slate-800 antialiased pb-20 min-h-[75vh]">
+        <section className="relative bg-gradient-to-r from-[#f0f9ff] via-[#e0f2fe]/80 to-[#f8fafc] py-10 sm:py-16 lg:py-20 px-3.5 sm:px-6 lg:px-8 border-b border-sky-100">
+          <div className="container max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-8 animate-pulse">
+            <div className="max-w-xl w-full space-y-4">
+              <div className="h-6 w-56 bg-sky-200/70 rounded-full" />
+              <div className="h-10 sm:h-12 w-3/4 bg-slate-200 rounded-xl" />
+              <div className="h-4 w-full bg-slate-200/80 rounded-lg" />
+              <div className="h-4 w-5/6 bg-slate-200/80 rounded-lg" />
+              <div className="h-7 w-64 bg-amber-100 rounded-lg pt-2" />
+            </div>
+            <div className="w-full max-w-[340px] sm:max-w-[360px] h-[370px] bg-white rounded-2xl border-2 border-slate-200 shadow-sm p-5 flex flex-col items-center justify-center gap-4">
+              <div className="w-44 h-44 sm:w-48 sm:h-48 bg-slate-100 rounded-2xl" />
+              <div className="h-9 w-full bg-sky-100 rounded-xl" />
+            </div>
+          </div>
+        </section>
+        <div className="container max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 animate-pulse">
+            {[1, 2, 3].map((item) => (
+              <div key={item} className="bg-white rounded-2xl border border-slate-200 p-6 h-52 space-y-4">
+                <div className="h-4 w-28 bg-amber-100 rounded" />
+                <div className="h-3.5 w-full bg-slate-100 rounded" />
+                <div className="h-3.5 w-5/6 bg-slate-100 rounded" />
+                <div className="h-3.5 w-2/3 bg-slate-100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="reviews-page bg-slate-50/70 text-slate-800 antialiased pb-20 relative">
@@ -241,9 +285,7 @@ export default function CustomerReviews() {
                 {reviewsData?.stats?.averageRating || reviewsData?.stats?.avgRating || '5.0'}
               </span>
               <span className="text-[11px] sm:text-xs text-slate-500 font-medium ml-1">
-                {reviewsData?.stats?.totalReviews
-                  ? `Based on ${reviewsData.stats.totalReviews} verified client reviews`
-                  : 'Based on verified client reviews & inspections'}
+                Based on verified client reviews
               </span>
             </div>
           </div>
@@ -416,7 +458,7 @@ export default function CustomerReviews() {
                 </div>
                 <div className="text-[10px] sm:text-xs font-bold text-slate-800 mt-1 leading-tight truncate">{pageContent.trustTile1Label || 'Average Star Rating'}</div>
                 <div className="text-[9px] sm:text-[11px] text-slate-500 font-medium leading-tight truncate">
-                  {pageContent.trustTile1Sub || (reviewsData?.stats?.totalReviews ? `${reviewsData.stats.totalReviews} Verified Client Reviews` : '100% Verified Clients')}
+                  {pageContent.trustTile1Sub || 'Verified Client Reviews'}
                 </div>
               </div>
             </div>
