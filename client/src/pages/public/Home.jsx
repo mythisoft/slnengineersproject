@@ -413,7 +413,7 @@ export default function Home() {
   const [featuredProjects, setFeaturedProjects] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [allProjects, setAllProjects] = useState([]);
-  const [banners, setBanners] = useState(getCachedBanners);
+  const [banners, setBanners] = useState([]);
   const [trustMetrics, setTrustMetrics] = useState(DEFAULT_TRUST_METRICS);
   const [adminTransformations, setAdminTransformations] = useState([]);
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
@@ -674,69 +674,119 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    Promise.all([
+    let isMounted = true;
+
+    Promise.allSettled([
       fetchApi('/settings'),
       fetchApi('/services'),
       fetchApi('/projects?limit=50'),
       fetchApi('/reviews'),
+      fetchApi('/transformations'),
+      fetchApi('/pillar-cards'),
+      fetchApi('/pillar-cards/glimpse-settings'),
+      fetchApi('/banners'),
+      fetchApi('/trust-metrics'),
     ])
-      .then(([settingsRes, servicesRes, projectsRes, reviewsRes]) => {
-        if (settingsRes.success && settingsRes.data) {
-          setSettings(settingsRes.data);
-          if (settingsRes.data.homePageContent && Object.keys(settingsRes.data.homePageContent).length > 0) {
-            const merged = { ...DEFAULT_HOME_CONTENT, ...settingsRes.data.homePageContent };
-            setHomeContent(merged);
+      .then(
+        ([
+          settingsRes,
+          servicesRes,
+          projectsRes,
+          reviewsRes,
+          transformationsRes,
+          pillarRes,
+          glimpseRes,
+          bannersRes,
+          trustRes,
+        ]) => {
+          if (!isMounted) return;
+
+          if (settingsRes.status === 'fulfilled' && settingsRes.value?.success && settingsRes.value?.data) {
+            setSettings(settingsRes.value.data);
+            if (
+              settingsRes.value.data.homePageContent &&
+              Object.keys(settingsRes.value.data.homePageContent).length > 0
+            ) {
+              const merged = { ...DEFAULT_HOME_CONTENT, ...settingsRes.value.data.homePageContent };
+              setHomeContent(merged);
+            }
+          }
+
+          if (servicesRes.status === 'fulfilled' && servicesRes.value?.success && Array.isArray(servicesRes.value?.data)) {
+            setServices(servicesRes.value.data);
+          }
+
+          if (projectsRes.status === 'fulfilled' && projectsRes.value?.success && Array.isArray(projectsRes.value?.data)) {
+            const sorted = [...projectsRes.value.data].sort((a, b) => {
+              const orderA = typeof a.order === 'number' && a.order > 0 ? a.order : 999999;
+              const orderB = typeof b.order === 'number' && b.order > 0 ? b.order : 999999;
+              if (orderA !== orderB) return orderA - orderB;
+              return new Date(b.completionDate || b.createdAt || 0) - new Date(a.completionDate || a.createdAt || 0);
+            });
+            setFeaturedProjects(sorted);
+            setAllProjects(sorted);
+          }
+
+          if (reviewsRes.status === 'fulfilled' && reviewsRes.value?.success && reviewsRes.value?.data?.reviews) {
+            setReviews(reviewsRes.value.data.reviews);
+          }
+
+          if (
+            transformationsRes.status === 'fulfilled' &&
+            transformationsRes.value?.success &&
+            Array.isArray(transformationsRes.value?.data)
+          ) {
+            setAdminTransformations(transformationsRes.value.data.filter((t) => t.isActive !== false));
+          }
+
+          if (
+            pillarRes.status === 'fulfilled' &&
+            pillarRes.value?.success &&
+            Array.isArray(pillarRes.value?.data) &&
+            pillarRes.value.data.length > 0
+          ) {
+            setPillarCards(pillarRes.value.data);
+          }
+
+          if (glimpseRes.status === 'fulfilled' && glimpseRes.value?.success && glimpseRes.value?.data) {
+            setGlimpseSettings((prev) => {
+              const effectiveVideoUrl = glimpseRes.value.data.videoUrl?.trim()
+                ? glimpseRes.value.data.videoUrl
+                : prev.videoUrl;
+              return { ...prev, ...glimpseRes.value.data, videoUrl: effectiveVideoUrl };
+            });
+          }
+
+          if (
+            bannersRes.status === 'fulfilled' &&
+            bannersRes.value?.success &&
+            Array.isArray(bannersRes.value?.data) &&
+            bannersRes.value.data.length > 0
+          ) {
+            setBanners(bannersRes.value.data);
+            try {
+              localStorage.setItem('sln_cached_banners', JSON.stringify(bannersRes.value.data));
+            } catch {}
+          }
+
+          if (
+            trustRes.status === 'fulfilled' &&
+            trustRes.value?.success &&
+            Array.isArray(trustRes.value?.data) &&
+            trustRes.value.data.length > 0
+          ) {
+            setTrustMetrics(trustRes.value.data);
           }
         }
-        if (servicesRes.success && Array.isArray(servicesRes.data)) {
-          setServices(servicesRes.data);
-        }
-        if (projectsRes.success && Array.isArray(projectsRes.data)) {
-          const sorted = [...projectsRes.data].sort((a, b) => {
-            const orderA = typeof a.order === 'number' && a.order > 0 ? a.order : 999999;
-            const orderB = typeof b.order === 'number' && b.order > 0 ? b.order : 999999;
-            if (orderA !== orderB) return orderA - orderB;
-            return new Date(b.completionDate || b.createdAt || 0) - new Date(a.completionDate || a.createdAt || 0);
-          });
-          setFeaturedProjects(sorted);
-          setAllProjects(sorted);
-        }
-        if (reviewsRes.success && reviewsRes.data?.reviews) {
-          setReviews(reviewsRes.data.reviews);
-        }
-      })
+      )
       .catch((err) => console.error('Error loading homepage data:', err))
-      .finally(() => setContentReady(true));
+      .finally(() => {
+        if (isMounted) setContentReady(true);
+      });
 
-    // Fetch admin-managed transformations for Proven Transformation section
-    fetchApi('/transformations')
-      .then((res) => {
-        if (res.success && Array.isArray(res.data)) {
-          setAdminTransformations(res.data.filter((t) => t.isActive !== false));
-        }
-      })
-      .catch(() => {});
-
-    // Fetch dynamic pillar cards configured in Admin
-    fetchApi('/pillar-cards')
-      .then((res) => {
-        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-          setPillarCards(res.data);
-        }
-      })
-      .catch(() => {});
-
-    // Fetch glimpse video settings configured in Admin
-    fetchApi('/pillar-cards/glimpse-settings')
-      .then((res) => {
-        if (res.success && res.data) {
-          setGlimpseSettings((prev) => {
-            const effectiveVideoUrl = res.data.videoUrl?.trim() ? res.data.videoUrl : prev.videoUrl;
-            return { ...prev, ...res.data, videoUrl: effectiveVideoUrl };
-          });
-        }
-      })
-      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -753,7 +803,6 @@ export default function Home() {
         .catch((err) => console.error('Error loading homepage banners:', err));
     };
 
-    loadBanners();
     window.addEventListener('sln_banners_updated', loadBanners);
     return () => window.removeEventListener('sln_banners_updated', loadBanners);
   }, []);
@@ -946,7 +995,7 @@ export default function Home() {
 
   // High-performance IntersectionObserver for scroll animations
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (typeof window === 'undefined' || !contentReady) return undefined;
 
     const revealSelectors =
       '.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right, .scroll-reveal-scale, .scroll-reveal-blur, .scroll-reveal-pop, .scroll-reveal-fade-up, .scroll-reveal-card';
@@ -1459,6 +1508,40 @@ export default function Home() {
   const lineageContent = homeContent?.lineageSection || DEFAULT_HOME_CONTENT.lineageSection;
   const reviewsContent = homeContent?.reviewsSection || DEFAULT_HOME_CONTENT.reviewsSection;
   const bottomCtaContent = homeContent?.bottomCtaSection || DEFAULT_HOME_CONTENT.bottomCtaSection;
+
+  if (!contentReady) {
+    return (
+      <div className="home-page bg-white relative min-h-[85vh]">
+        <section className="bg-[#04152b] py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+          <div className="container max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center animate-pulse">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="h-6 w-56 bg-sky-900/70 rounded-full" />
+              <div className="h-12 sm:h-14 w-4/5 bg-sky-900/60 rounded-xl" />
+              <div className="h-4 w-full max-w-xl bg-sky-900/50 rounded-lg" />
+              <div className="h-4 w-3/4 max-w-md bg-sky-900/50 rounded-lg" />
+              <div className="flex gap-3 pt-2">
+                <div className="h-11 w-40 bg-emerald-800/60 rounded-xl" />
+                <div className="h-11 w-36 bg-sky-800/60 rounded-xl" />
+              </div>
+            </div>
+            <div className="lg:col-span-5 bg-white/10 rounded-3xl h-80 border border-white/10" />
+          </div>
+        </section>
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-pulse space-y-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-24 bg-slate-100 rounded-2xl border border-slate-200/70" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-64 bg-slate-100 rounded-2xl border border-slate-200/70" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="home-page bg-white relative">

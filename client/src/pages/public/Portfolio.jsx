@@ -59,6 +59,7 @@ export default function Portfolio() {
 
   // Projects State from MongoDB API (strictly dynamic - no seed fallback)
   const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // Filters State
   const [selectedDiscipline, setSelectedDiscipline] = useState('all');
@@ -106,40 +107,14 @@ export default function Portfolio() {
 
   // Load Settings, Disciplines, Services, and Projects
   useEffect(() => {
-    // 1. Settings & Page Header Content
-    fetchApi('/settings')
-      .then((res) => {
-        if (res.success && res.data) {
-          setSettings(res.data);
-          if (res.data.projectsPageContent && Object.keys(res.data.projectsPageContent).length > 0) {
-            setHeroContent((prev) => ({ ...DEFAULT_PROJECTS_HERO, ...prev, ...res.data.projectsPageContent }));
-          }
-        }
-      })
-      .catch((e) => console.error('Failed to load settings:', e));
-
-    // 2. Disciplines
-    fetchApi('/disciplines')
-      .then((res) => {
-        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-          setDisciplines(res.data.map((d, idx) => normalizeDiscipline(d, idx)));
-        }
-      })
-      .catch(() => {});
-
-    // 3. Services
-    fetchApi('/services')
-      .then((res) => {
-        if (res.success && Array.isArray(res.data)) {
-          setServices(res.data);
-        }
-      })
-      .catch(() => {});
+    let isMounted = true;
+    setLoading(true);
 
     // 4. Projects Dynamic Load from MongoDB
     const loadProjects = () => {
-      fetchApi('/projects?limit=100')
+      return fetchApi('/projects?limit=100')
         .then((res) => {
+          if (!isMounted) return;
           if (res.success && Array.isArray(res.data)) {
             const apiProjects = res.data.map((p, idx) => normalizeProject(p, idx));
             apiProjects.sort((a, b) => {
@@ -155,11 +130,46 @@ export default function Portfolio() {
         })
         .catch((e) => {
           console.error('Projects fetch error:', e);
-          setProjects([]);
+          if (isMounted) setProjects([]);
         });
     };
 
-    loadProjects();
+    Promise.allSettled([
+      fetchApi('/settings'),
+      fetchApi('/disciplines'),
+      fetchApi('/services'),
+      loadProjects(),
+    ])
+      .then(([settingsRes, disciplinesRes, servicesRes]) => {
+        if (!isMounted) return;
+        if (settingsRes.status === 'fulfilled' && settingsRes.value?.success && settingsRes.value?.data) {
+          setSettings(settingsRes.value.data);
+          if (
+            settingsRes.value.data.projectsPageContent &&
+            Object.keys(settingsRes.value.data.projectsPageContent).length > 0
+          ) {
+            setHeroContent((prev) => ({
+              ...DEFAULT_PROJECTS_HERO,
+              ...prev,
+              ...settingsRes.value.data.projectsPageContent,
+            }));
+          }
+        }
+        if (
+          disciplinesRes.status === 'fulfilled' &&
+          disciplinesRes.value?.success &&
+          Array.isArray(disciplinesRes.value?.data) &&
+          disciplinesRes.value.data.length > 0
+        ) {
+          setDisciplines(disciplinesRes.value.data.map((d, idx) => normalizeDiscipline(d, idx)));
+        }
+        if (servicesRes.status === 'fulfilled' && servicesRes.value?.success && Array.isArray(servicesRes.value?.data)) {
+          setServices(servicesRes.value.data);
+        }
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
 
     const handleStorage = (e) => {
       if (e.key === 'sln_projects_sync') {
@@ -270,7 +280,7 @@ export default function Portfolio() {
 
   // High-performance IntersectionObserver for scroll animations
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (typeof window === 'undefined' || loading) return undefined;
 
     const revealSelectors = '.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right, .scroll-reveal-scale, .scroll-reveal-blur, .scroll-reveal-pop';
 
@@ -316,7 +326,7 @@ export default function Portfolio() {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [selectedDiscipline, selectedService, searchQuery, projects]);
+  }, [loading, selectedDiscipline, selectedService, searchQuery, projects]);
 
   const phone = settings?.phone || '+91 8977668776';
   const whatsapp = settings?.whatsappNumber || '+918977668776';
@@ -324,6 +334,38 @@ export default function Portfolio() {
     settings?.whatsappDefaultMessage ||
     'Hello SLN Engineers, I would like to request an on-site waterproofing inspection.';
   const whatsappUrl = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(whatsappMsg)}`;
+
+  if (loading) {
+    return (
+      <div className="portfolio-page bg-slate-50/70 text-slate-800 antialiased pb-20 min-h-[75vh]">
+        <section className="bg-gradient-to-r from-[#071f3a] via-[#0b3358] to-[#0f4775] py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+          <div className="container max-w-7xl mx-auto animate-pulse space-y-4">
+            <div className="h-6 w-52 bg-sky-800/70 rounded-full" />
+            <div className="h-11 w-2/3 max-w-xl bg-sky-800/60 rounded-xl" />
+            <div className="h-4 w-1/2 max-w-md bg-sky-800/50 rounded-lg" />
+          </div>
+        </section>
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-pulse">
+          <div className="flex gap-3 overflow-hidden">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-10 w-36 bg-white border border-slate-200 rounded-xl shrink-0" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="bg-white rounded-2xl border border-slate-200 overflow-hidden h-80">
+                <div className="h-44 bg-slate-200" />
+                <div className="p-5 space-y-3">
+                  <div className="h-5 w-3/4 bg-slate-200 rounded" />
+                  <div className="h-3.5 w-full bg-slate-100 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="portfolio-page bg-slate-50/70 text-slate-800 antialiased pb-20 relative">

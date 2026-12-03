@@ -55,7 +55,8 @@ export default function ContactUs() {
   const [formHighlighted, setFormHighlighted] = useState(false);
 
   const [settings, setSettings] = useState(null);
-  const [content, setContent] = useState(getInitialContactContent);
+  const [content, setContent] = useState(DEFAULT_CONTACT_CONTENT);
+  const [loading, setLoading] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -74,20 +75,13 @@ export default function ContactUs() {
 
   // Load public contact content from database
   useEffect(() => {
-    const loadContactData = () => {
-      try {
-        const cached = localStorage.getItem('sln_cached_contact');
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed && typeof parsed === 'object') {
-            setContent((prev) => ({ ...prev, ...parsed }));
-          }
-        }
-      } catch {}
+    let isMounted = true;
+    setLoading(true);
 
+    const loadContactData = () => {
       fetchApi('/contact')
         .then((res) => {
-          if (res.success && res.data) {
+          if (res.success && res.data && isMounted) {
             setContent(res.data);
             try {
               localStorage.setItem('sln_cached_contact', JSON.stringify(res.data));
@@ -99,15 +93,22 @@ export default function ContactUs() {
         });
     };
 
-    loadContactData();
-
-    fetchApi('/settings')
-      .then((res) => {
-        if (res.success && res.data) {
-          setSettings(res.data);
+    Promise.allSettled([fetchApi('/contact'), fetchApi('/settings')])
+      .then(([contactRes, settingsRes]) => {
+        if (!isMounted) return;
+        if (contactRes.status === 'fulfilled' && contactRes.value?.success && contactRes.value?.data) {
+          setContent(contactRes.value.data);
+          try {
+            localStorage.setItem('sln_cached_contact', JSON.stringify(contactRes.value.data));
+          } catch {}
+        }
+        if (settingsRes.status === 'fulfilled' && settingsRes.value?.success && settingsRes.value?.data) {
+          setSettings(settingsRes.value.data);
         }
       })
-      .catch(() => {});
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
 
     const handleSettingsUpdated = (e) => {
       if (e.detail) {
@@ -118,6 +119,7 @@ export default function ContactUs() {
     window.addEventListener('sln_contact_updated', loadContactData);
     window.addEventListener('sln_settings_updated', handleSettingsUpdated);
     return () => {
+      isMounted = false;
       window.removeEventListener('sln_contact_updated', loadContactData);
       window.removeEventListener('sln_settings_updated', handleSettingsUpdated);
     };
@@ -259,6 +261,31 @@ export default function ContactUs() {
       (f) => f.q.toLowerCase().includes(query) || f.a.toLowerCase().includes(query)
     );
   }, [allFaqs, faqSearch]);
+
+  if (loading) {
+    return (
+      <div className="bg-slate-50 min-h-screen text-slate-800 pb-20">
+        <section className="bg-gradient-to-r from-[#031d38] via-[#073155] to-[#0a416d] py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+          <div className="container max-w-7xl mx-auto animate-pulse space-y-4">
+            <div className="h-6 w-52 bg-sky-800/70 rounded-full" />
+            <div className="h-10 w-2/3 max-w-xl bg-sky-800/60 rounded-xl" />
+            <div className="h-4 w-1/2 max-w-md bg-sky-800/50 rounded-lg" />
+          </div>
+        </section>
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 animate-pulse">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="bg-white rounded-2xl border border-slate-200 p-4 h-24" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 h-96" />
+            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 h-96" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-slate-50 min-h-screen text-slate-800 pb-24 sm:pb-20 lg:pb-16 relative">

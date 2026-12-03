@@ -71,11 +71,10 @@ const getCachedNavbarConfig = () => {
 };
 
 export default function Footer() {
-  const [settings, setSettings] = useState(getCachedSettings);
-  const [navbarConfig, setNavbarConfig] = useState(getCachedNavbarConfig);
-  const [pillarCards, setPillarCards] = useState(() =>
-    DEFAULT_PILLAR_CARDS.filter((c) => c && c.isActive !== false)
-  );
+  const [settings, setSettings] = useState(null);
+  const [navbarConfig, setNavbarConfig] = useState(DEFAULT_NAVBAR_CONFIG);
+  const [pillarCards, setPillarCards] = useState([]);
+  const [loadingFooter, setLoadingFooter] = useState(true);
   const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
 
   const logoUrl = settings?.logoUrl || '/sln-logo.png';
@@ -149,7 +148,7 @@ export default function Footer() {
     };
 
     const loadSettings = () => {
-      fetchApi('/settings')
+      return fetchApi('/settings')
         .then((res) => {
           if (res.success && res.data) {
             applySettings(res.data, false);
@@ -158,10 +157,8 @@ export default function Footer() {
         .catch((err) => console.error('Failed to load settings:', err));
     };
 
-    loadSettings();
-
     const loadPillars = () => {
-      fetchApi('/pillar-cards')
+      return fetchApi('/pillar-cards')
         .then((res) => {
           if (res.success && Array.isArray(res.data) && res.data.length > 0) {
             const active = res.data.filter((c) => c && c.isActive !== false);
@@ -173,7 +170,9 @@ export default function Footer() {
         .catch((err) => console.error('Failed to load pillar cards in footer:', err));
     };
 
-    loadPillars();
+    Promise.allSettled([loadSettings(), loadPillars()]).finally(() => {
+      setLoadingFooter(false);
+    });
 
     const syncSettings = (e) => {
       if (e.detail) applySettings(e.detail, true);
@@ -265,6 +264,39 @@ export default function Footer() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  if (loadingFooter) {
+    return (
+      <footer className="bg-slate-900 text-slate-300 pt-12 pb-8 mt-auto border-t border-slate-800 relative">
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-pulse">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 mb-8">
+            <div className="lg:col-span-4 space-y-4">
+              <div className="h-16 w-64 bg-slate-800 rounded-2xl" />
+              <div className="h-4 w-full bg-slate-800/70 rounded" />
+              <div className="h-4 w-4/5 bg-slate-800/70 rounded" />
+            </div>
+            <div className="lg:col-span-3 space-y-3">
+              <div className="h-4 w-36 bg-slate-800 rounded" />
+              <div className="h-3.5 w-48 bg-slate-800/70 rounded" />
+              <div className="h-3.5 w-44 bg-slate-800/70 rounded" />
+              <div className="h-3.5 w-40 bg-slate-800/70 rounded" />
+            </div>
+            <div className="lg:col-span-2 space-y-3">
+              <div className="h-4 w-28 bg-slate-800 rounded" />
+              <div className="h-3.5 w-32 bg-slate-800/70 rounded" />
+              <div className="h-3.5 w-28 bg-slate-800/70 rounded" />
+              <div className="h-3.5 w-32 bg-slate-800/70 rounded" />
+            </div>
+            <div className="lg:col-span-3 space-y-3">
+              <div className="h-4 w-36 bg-slate-800 rounded" />
+              <div className="h-3.5 w-full bg-slate-800/70 rounded" />
+              <div className="h-3.5 w-40 bg-slate-800/70 rounded" />
+            </div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="bg-slate-900 text-slate-300 pt-12 pb-8 mt-auto border-t border-slate-800 relative selection:bg-sky-500 selection:text-white">

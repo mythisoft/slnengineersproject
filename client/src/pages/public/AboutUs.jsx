@@ -44,6 +44,7 @@ const resolvePrincipleIcon = (name) => {
 export default function AboutUs() {
   const [settings, setSettings] = useState(null);
   const [aboutData, setAboutData] = useState(DEFAULT_ABOUT_CONTENT);
+  const [loading, setLoading] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
@@ -64,24 +65,31 @@ export default function AboutUs() {
   }, []);
 
   useEffect(() => {
-    fetchApi('/settings')
-      .then((res) => {
-        if (res.success) setSettings(res.data);
-      })
-      .catch((e) => console.error('Failed to load settings:', e));
+    let isMounted = true;
+    setLoading(true);
 
-    fetchApi('/about')
-      .then((res) => {
-        if (res.success && res.data) {
-          setAboutData({ ...DEFAULT_ABOUT_CONTENT, ...res.data });
+    Promise.allSettled([fetchApi('/settings'), fetchApi('/about')])
+      .then(([settingsRes, aboutRes]) => {
+        if (!isMounted) return;
+        if (settingsRes.status === 'fulfilled' && settingsRes.value?.success) {
+          setSettings(settingsRes.value.data);
+        }
+        if (aboutRes.status === 'fulfilled' && aboutRes.value?.success && aboutRes.value?.data) {
+          setAboutData({ ...DEFAULT_ABOUT_CONTENT, ...aboutRes.value.data });
         }
       })
-      .catch((e) => console.warn('Using default about content:', e.message));
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // High-performance IntersectionObserver for scroll animations
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (typeof window === 'undefined' || loading) return undefined;
 
     const revealSelectors = '.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right, .scroll-reveal-scale, .scroll-reveal-blur, .scroll-reveal-pop';
 
@@ -120,7 +128,7 @@ export default function AboutUs() {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, []);
+  }, [loading]);
 
   const phone = settings?.phone || '+91 8977668776';
   const whatsapp = settings?.whatsappNumber || '+918977668776';
@@ -128,6 +136,32 @@ export default function AboutUs() {
     settings?.whatsappDefaultMessage ||
     'Hello SLN Engineers, I would like to request an on-site waterproofing inspection.';
   const whatsappUrl = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(whatsappMsg)}`;
+
+  if (loading) {
+    return (
+      <div className="about-page bg-slate-50/70 text-slate-800 antialiased pb-16 min-h-[75vh]">
+        <section className="bg-gradient-to-r from-[#071f3a] via-[#0b3358] to-[#0f4775] py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+          <div className="container max-w-7xl mx-auto animate-pulse space-y-5">
+            <div className="h-6 w-56 bg-sky-800/70 rounded-full" />
+            <div className="h-12 w-3/4 max-w-2xl bg-sky-800/60 rounded-xl" />
+            <div className="h-4 w-2/3 max-w-xl bg-sky-800/50 rounded-lg" />
+            <div className="h-4 w-1/2 max-w-lg bg-sky-800/50 rounded-lg" />
+          </div>
+        </section>
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6 h-48 space-y-3">
+                <div className="h-5 w-1/2 bg-slate-200 rounded" />
+                <div className="h-3.5 w-full bg-slate-100 rounded" />
+                <div className="h-3.5 w-5/6 bg-slate-100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="about-page bg-slate-50/70 text-slate-800 antialiased pb-16 relative">

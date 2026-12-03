@@ -63,8 +63,9 @@ const getCachedNavbarConfig = () => {
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
-  const [settings, setSettings] = useState(getCachedSettings);
-  const [navbarConfig, setNavbarConfig] = useState(getCachedNavbarConfig);
+  const [settings, setSettings] = useState(null);
+  const [navbarConfig, setNavbarConfig] = useState(DEFAULT_NAVBAR_CONFIG);
+  const [loadingSettings, setLoadingSettings] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
   const headerRef = useRef(null);
@@ -110,7 +111,8 @@ export default function Header() {
           applySettingsData(res.data);
         }
       })
-      .catch((err) => console.error('Failed to load settings:', err));
+      .catch((err) => console.error('Failed to load settings:', err))
+      .finally(() => setLoadingSettings(false));
   }, []);
 
   // Real-time synchronization when admin modifies navbar or company settings
@@ -200,6 +202,47 @@ export default function Header() {
     settings?.whatsappDefaultMessage ||
     'Hello SLN Engineers, I would like to request an on-site waterproofing inspection.';
   const whatsappUrl = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(whatsappMsg)}`;
+
+  if (loadingSettings) {
+    return (
+      <>
+        <header
+          ref={headerRef}
+          className="fixed top-0 left-0 right-0 w-full z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-xs"
+        >
+          <div className="header-top-bar bg-gradient-to-r from-slate-950 via-[#071d33] to-slate-950 py-2 px-4 border-b border-slate-800/80 hidden md:block">
+            <div className="container flex items-center justify-between animate-pulse">
+              <div className="h-4 w-72 bg-slate-800 rounded" />
+              <div className="h-4 w-48 bg-slate-800 rounded" />
+            </div>
+          </div>
+          <div className="container flex items-center justify-between py-3 px-4 animate-pulse">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-slate-200" />
+              <div className="space-y-1.5">
+                <div className="h-4 w-36 bg-slate-200 rounded" />
+                <div className="h-2.5 w-28 bg-slate-100 rounded" />
+              </div>
+            </div>
+            <div className="hidden lg:flex items-center gap-4">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="h-6 w-20 bg-slate-100 rounded-full" />
+              ))}
+            </div>
+            <div className="hidden lg:flex items-center gap-2">
+              <div className="h-8 w-24 bg-emerald-100 rounded-xl" />
+              <div className="h-8 w-28 bg-sky-100 rounded-xl" />
+            </div>
+          </div>
+        </header>
+        <div
+          aria-hidden="true"
+          className="w-full shrink-0"
+          style={{ height: headerHeight || undefined }}
+        />
+      </>
+    );
+  }
 
   return (
     <>

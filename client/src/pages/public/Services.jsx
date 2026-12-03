@@ -109,34 +109,39 @@ export default function Services() {
 
   useEffect(() => {
     const loadAllServicesData = () => {
-      fetchApi('/settings')
-        .then((res) => {
-          if (res.success && res.data) {
-            setSettings(res.data);
-            if (res.data.servicesPageContent && Object.keys(res.data.servicesPageContent).length > 0) {
-              setHeroContent((prev) => ({ ...prev, ...res.data.servicesPageContent }));
+      Promise.allSettled([
+        fetchApi('/settings'),
+        fetchApi('/disciplines'),
+        fetchApi('/services'),
+      ])
+        .then(([settingsRes, disciplinesRes, servicesRes]) => {
+          if (settingsRes.status === 'fulfilled' && settingsRes.value?.success && settingsRes.value?.data) {
+            setSettings(settingsRes.value.data);
+            if (
+              settingsRes.value.data.servicesPageContent &&
+              Object.keys(settingsRes.value.data.servicesPageContent).length > 0
+            ) {
+              setHeroContent((prev) => ({ ...prev, ...settingsRes.value.data.servicesPageContent }));
             }
           }
-        })
-        .catch((e) => console.error('Failed to load settings:', e));
 
-      // Dynamic Disciplines Load
-      fetchApi('/disciplines')
-        .then((res) => {
-          if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-            setDisciplines(res.data.map((d, idx) => normalizeDiscipline(d, idx)));
+          if (
+            disciplinesRes.status === 'fulfilled' &&
+            disciplinesRes.value?.success &&
+            Array.isArray(disciplinesRes.value?.data) &&
+            disciplinesRes.value.data.length > 0
+          ) {
+            setDisciplines(disciplinesRes.value.data.map((d, idx) => normalizeDiscipline(d, idx)));
+          }
+
+          if (
+            servicesRes.status === 'fulfilled' &&
+            servicesRes.value?.success &&
+            Array.isArray(servicesRes.value?.data)
+          ) {
+            setServices(servicesRes.value.data.map((s, idx) => normalizeService(s, idx)));
           }
         })
-        .catch((e) => console.warn('Could not load public disciplines, using defaults:', e));
-
-      // Dynamic Services Load
-      fetchApi('/services')
-        .then((res) => {
-          if (res.success && Array.isArray(res.data)) {
-            setServices(res.data.map((s, idx) => normalizeService(s, idx)));
-          }
-        })
-        .catch((e) => console.warn('Public services fetch error:', e))
         .finally(() => setLoadingServices(false));
     };
 
@@ -316,6 +321,36 @@ export default function Services() {
   const orphanServices = useMemo(() => {
     return publishedServices.filter((s) => !activeDisciplines.some((d) => matchesDiscipline(s, d)));
   }, [publishedServices, activeDisciplines]);
+
+  if (loadingServices) {
+    return (
+      <div className="services-page bg-slate-50/70 text-slate-800 antialiased pb-20 min-h-[75vh]">
+        <section className="bg-gradient-to-r from-[#071f3a] via-[#0b3358] to-[#0f4775] py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+          <div className="container max-w-7xl mx-auto animate-pulse space-y-4">
+            <div className="h-6 w-52 bg-sky-800/70 rounded-full" />
+            <div className="h-11 w-2/3 max-w-xl bg-sky-800/60 rounded-xl" />
+            <div className="h-4 w-1/2 max-w-md bg-sky-800/50 rounded-lg" />
+          </div>
+        </section>
+        <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-pulse">
+          <div className="flex gap-3 overflow-hidden">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-10 w-36 bg-white border border-slate-200 rounded-xl shrink-0" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6 h-64 space-y-3">
+                <div className="h-5 w-2/3 bg-slate-200 rounded" />
+                <div className="h-3.5 w-full bg-slate-100 rounded" />
+                <div className="h-3.5 w-5/6 bg-slate-100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="services-page bg-slate-50/70 text-slate-800 antialiased pb-20 relative">
