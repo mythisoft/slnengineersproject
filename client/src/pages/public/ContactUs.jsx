@@ -330,10 +330,6 @@ export default function ContactUs() {
               {/* Feature Badges */}
               <div className="flex items-center justify-center lg:justify-start gap-2 sm:gap-2.5 flex-wrap">
                 <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-sky-950/70 border border-sky-800 text-[11px] sm:text-xs font-mono text-sky-300 shadow-xs">
-                  <ShieldCheck size={13} className="text-emerald-400 shrink-0" />
-                  <span>IS 1346 &amp; IS 3067 Compliant</span>
-                </div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-sky-950/70 border border-sky-800 text-[11px] sm:text-xs font-mono text-sky-300 shadow-xs">
                   <Clock size={13} className="text-amber-400 shrink-0" />
                   <span>{content.hotlines?.inspectionDispatch || '24–48 Hrs'} Dispatch</span>
                 </div>
