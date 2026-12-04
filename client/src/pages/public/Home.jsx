@@ -1730,16 +1730,12 @@ export default function Home() {
                   </div>
                 ) : (
                   <div className="home-photo-hero-card space-y-2.5 sm:space-y-3">
-                    {/* Concise Discipline & Standards Micro-Badge */}
+                    {/* Concise Discipline Micro-Badge */}
                     <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-1">
                       <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/35 text-sky-200 text-[11px] sm:text-xs font-bold uppercase tracking-wider shadow-xs">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         <span className="truncate max-w-[200px] sm:max-w-none">{activeBanner?.tag || heroCopy?.eyebrow || 'Precision Engineering'}</span>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-[10px] font-mono text-emerald-300">
-                        <ShieldCheck size={11} className="text-emerald-400" />
-                        <span>IS Compliant</span>
-                      </span>
                     </div>
 
                     {/* Impactful Headline — Balanced & Crisp (Does Not Dominate Photo) */}
