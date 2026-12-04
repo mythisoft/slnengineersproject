@@ -1669,10 +1669,6 @@ export default function Home() {
                           <span className="text-[11px] sm:text-[13px] font-semibold text-emerald-700 truncate">
                             {heroCopy.eyebrow || 'All 4 Specializations Under One Roof'}
                           </span>
-                          <span className="text-slate-300 hidden sm:inline">•</span>
-                          <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-                            Restoration for Three Generations
-                          </span>
                         </div>
                       </div>
                     </div>
