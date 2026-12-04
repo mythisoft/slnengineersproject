@@ -1649,10 +1649,6 @@ export default function Home() {
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                             <span className="tracking-wide uppercase">Official Corporate Practice</span>
                           </span>
-                          <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[9px] sm:text-[10px] font-mono font-bold text-emerald-800 shadow-2xs">
-                            <ShieldCheck size={11} className="text-emerald-600 sm:w-3 sm:h-3" />
-                            <span>ISO 9001:2015 Practice</span>
-                          </span>
                         </div>
 
                         {/* Primary Brand Name Display */}

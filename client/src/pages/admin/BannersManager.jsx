@@ -1065,24 +1065,13 @@ export default function BannersManager() {
                     </div>
                   )}
 
-                  {/* Standard / Duration Pill */}
-                  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold shadow-2xs ${
-                    form.isCompanyLogoBanner
-                      ? 'bg-emerald-50 border border-emerald-200/80 text-emerald-800'
-                      : 'bg-slate-900/85 backdrop-blur-md border border-white/10 text-white'
-                  }`}>
-                    {form.isCompanyLogoBanner ? (
-                      <>
-                        <ShieldCheck size={12} className="text-emerald-600" />
-                        <span>ISO 9001:2015 Practice</span>
-                      </>
-                    ) : (
-                      <>
-                        <Clock size={12} className="text-amber-400" />
-                        <span>{form.durationSeconds || 6}s Showcase</span>
-                      </>
-                    )}
-                  </div>
+                  {/* Duration Pill */}
+                  {!form.isCompanyLogoBanner && (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold shadow-2xs bg-slate-900/85 backdrop-blur-md border border-white/10 text-white">
+                      <Clock size={12} className="text-amber-400" />
+                      <span>{form.durationSeconds || 6}s Showcase</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* 3. LAYER: HERO HEADLINE, DESCRIPTION & DYNAMIC SERVICES / ACTIONS */}
