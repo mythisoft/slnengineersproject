@@ -112,7 +112,7 @@ export default function AdminLayout() {
                   ? 'bg-purple-950 text-purple-300 border-purple-800'
                   : 'bg-emerald-950 text-emerald-300 border-emerald-800'
               }`}>
-                {isSuperAdmin ? 'SUPER ADMIN' : 'ADMIN PORTAL'}
+                {isSuperAdmin ? 'SUPER ADMIN' : 'STAFF PORTAL'}
               </span>
             </Link>
           </div>

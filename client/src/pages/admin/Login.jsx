@@ -74,7 +74,7 @@ export default function AdminLogin({ forcedRole }) {
         // If user logged in at /superadmin/login with a standard admin role, warn them
         if (isSuper && res.user?.role !== 'superadmin') {
           setError(
-            'Access notice: Your account has standard Admin privileges (Dashboard & Enquiries only). Please switch to the Operations Admin portal.'
+            'Access notice: Your account has standard Staff privileges (Dashboard & Enquiries only). Please switch to the Staff portal.'
           );
           setLoading(false);
           return;
@@ -204,7 +204,7 @@ export default function AdminLogin({ forcedRole }) {
                   }`}
                 >
                   <LayoutDashboard size={14} className={!isSuper ? 'text-white' : 'text-slate-400'} />
-                  <span className="truncate">Operations Admin</span>
+                  <span className="truncate">Staff</span>
                 </button>
 
                 <button
@@ -288,10 +288,10 @@ export default function AdminLogin({ forcedRole }) {
                 </div>
                 <div>
                   <h2 className="text-base sm:text-lg font-black text-slate-900 leading-tight">
-                    {isSuper ? 'Master Sign In' : 'Administrator Sign In'}
+                    {isSuper ? 'Master Sign In' : 'Staff Sign In'}
                   </h2>
                   <span className="text-[11px] text-slate-500 font-medium">
-                    {isSuper ? 'Restricted to Super Admin role' : 'Operations staff access'}
+                    {isSuper ? 'Restricted to Super Admin role' : 'Staff portal access'}
                   </span>
                 </div>
               </div>
@@ -320,7 +320,7 @@ export default function AdminLogin({ forcedRole }) {
                     type="text"
                     required
                     autoFocus
-                    placeholder={isSuper ? 'superadmin' : 'admin'}
+                    placeholder={isSuper ? 'superadmin' : 'staff'}
                     className="w-full pl-10 pr-4 py-3 sm:py-2.5 min-h-[46px] sm:min-h-[42px] rounded-xl border border-slate-200 bg-slate-50/80 text-slate-900 text-base sm:text-sm font-medium focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition-all placeholder:text-slate-400"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
@@ -331,7 +331,7 @@ export default function AdminLogin({ forcedRole }) {
               {/* Password */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700">
-                  Administrative Password
+                  {isSuper ? 'Administrative Password' : 'Staff Password'}
                 </label>
                 <div className="relative group focus-within:scale-[1.01] transition-transform duration-200">
                   <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-sky-600 transition-colors pointer-events-none">
@@ -340,7 +340,7 @@ export default function AdminLogin({ forcedRole }) {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
-                    placeholder="Enter administrative password"
+                    placeholder={isSuper ? 'Enter administrative password' : 'Enter staff password'}
                     className="w-full pl-10 pr-12 py-3 sm:py-2.5 min-h-[46px] sm:min-h-[42px] rounded-xl border border-slate-200 bg-slate-50/80 text-slate-900 text-base sm:text-sm font-medium focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-sky-500/15 focus:border-sky-500 transition-all placeholder:text-slate-400"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -379,7 +379,7 @@ export default function AdminLogin({ forcedRole }) {
                   </>
                 ) : (
                   <>
-                    <span>Sign In to {isSuper ? 'Super Admin' : 'Admin'}</span>
+                    <span>Sign In to {isSuper ? 'Super Admin' : 'Staff'}</span>
                     <ArrowRight size={16} className="transform group-hover:translate-x-1 transition-transform duration-200" />
                   </>
                 )}

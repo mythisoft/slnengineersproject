@@ -59,7 +59,8 @@ export default function App() {
         <Route path="terms-of-service" element={<TermsOfService />} />
       </Route>
 
-      {/* Admin & Super Admin Authentication Portals */}
+      {/* Staff & Super Admin Authentication Portals */}
+      <Route path="/staff/login" element={<AdminLogin forcedRole="admin" />} />
       <Route path="/admin/login" element={<AdminLogin forcedRole="admin" />} />
       <Route path="/superadmin/login" element={<AdminLogin forcedRole="superadmin" />} />
 

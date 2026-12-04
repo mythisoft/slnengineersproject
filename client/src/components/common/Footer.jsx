@@ -668,7 +668,7 @@ export default function Footer() {
             <span className="text-slate-700">•</span>
             <Link to="/terms-of-service" className="hover:text-white transition-colors">Terms of Service</Link>
             <span className="text-slate-700">•</span>
-            <Link to="/admin/login" className="hover:text-white transition-colors">Admin Portal</Link>
+            <Link to="/admin/login" className="hover:text-white transition-colors">Staff Portal</Link>
 
             {/* Back to Top Button */}
             <button

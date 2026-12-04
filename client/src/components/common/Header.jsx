@@ -482,7 +482,7 @@ export default function Header() {
               </a>
               <div className="text-center pt-2">
                 <Link to="/admin/login" className="text-xs text-slate-400 hover:text-slate-600 font-medium">
-                  Staff &amp; Administrator Portal
+                  Staff Portal
                 </Link>
               </div>
             </div>
