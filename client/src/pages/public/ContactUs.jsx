@@ -1045,7 +1045,7 @@ export default function ContactUs() {
                       Our Engineering Commitment
                     </div>
                     <div className="text-[10px] text-slate-300 truncate">
-                      Diagnostic Surveys • Itemized BOQs • Legal Handover
+                      Diagnostic Surveys • Itemized BOQs
                     </div>
                   </div>
                 </div>
