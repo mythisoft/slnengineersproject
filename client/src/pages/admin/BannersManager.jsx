@@ -1619,59 +1619,93 @@ export default function BannersManager() {
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-900 flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-slate-700 text-white flex items-center justify-center text-[10px] font-extrabold">6</span>
-                        <span>Centerpiece Watermark Logo & Blueprint Grid</span>
+                        <span>Banner Image / Centerpiece Logo</span>
                       </span>
-                      <span className="text-[11px] font-semibold text-emerald-700">Official Logo Active</span>
+                      <span className="text-[11px] font-semibold text-emerald-700">
+                        {selectedFile
+                          ? 'New Upload Ready'
+                          : form.imageUrl && form.imageUrl !== '/sln-logo.png'
+                          ? 'Custom Image Active'
+                          : 'Official Logo Active'}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white">
-                      <div className="w-12 h-12 rounded-lg bg-[#04152b] flex items-center justify-center shrink-0 border border-slate-300">
+                      <div className="w-14 h-14 rounded-lg bg-[#04152b] flex items-center justify-center shrink-0 border border-slate-300 overflow-hidden p-1">
                         <img
                           src={selectedFile ? previewUrl : (form.imageUrl || '/sln-logo.png')}
-                          alt="Logo"
-                          className="w-8 h-8 object-contain"
+                          alt="Banner Logo Preview"
+                          className="w-full h-full object-contain"
                           onError={(e) => { e.currentTarget.src = '/sln-logo.png'; }}
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-900">
-                            {selectedFile ? `Custom Logo: ${selectedFile.name}` : 'Official SLN Engineers Logo (/sln-logo.png)'}
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-bold text-slate-900 truncate max-w-[260px]">
+                            {selectedFile
+                              ? `Custom Upload: ${selectedFile.name}`
+                              : form.imageUrl && form.imageUrl !== '/sln-logo.png'
+                              ? form.imageUrl
+                              : 'Official SLN Engineers Logo (/sln-logo.png)'}
                           </span>
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-100 text-emerald-800">
-                            {selectedFile ? 'Custom Upload' : 'Default Asset'}
+                            {selectedFile
+                              ? 'Pending Upload'
+                              : form.imageUrl && form.imageUrl !== '/sln-logo.png'
+                              ? 'Custom URL'
+                              : 'Default Asset'}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          Rendered centered over the blueprint grid with ambient glows. Transparent PNG or SVG is recommended.
+                          Displayed in the hero logo card and centered watermark. Upload a new image, paste a URL, or reset to default.
                         </p>
                       </div>
-                      {selectedFile && (
+                      {(selectedFile || (form.imageUrl && form.imageUrl !== '/sln-logo.png')) && (
                         <button
                           type="button"
                           onClick={() => {
                             setSelectedFile(null);
                             setForm((prev) => ({ ...prev, imageUrl: '/sln-logo.png' }));
+                            const input = document.getElementById('logo-file');
+                            if (input) input.value = '';
                           }}
-                          className="btn btn-outline btn-sm text-xs text-slate-600"
+                          className="btn btn-outline btn-sm text-xs text-rose-600 border-rose-200 hover:bg-rose-50 shrink-0"
+                          title="Delete custom image and reset to official logo"
                         >
-                          Reset to Official Logo
+                          Remove / Reset
                         </button>
                       )}
                     </div>
-                    <div>
-                      <label htmlFor="logo-file" className="form-label text-xs">
-                        Upload Custom Watermark / Logo File (optional):
-                      </label>
-                      <input
-                        id="logo-file"
-                        type="file"
-                        accept="image/png,image/svg+xml,image/webp"
-                        className="form-input text-sm"
-                        onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                      />
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Leave empty to continue using the official company logo (/sln-logo.png).
-                      </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="logo-file" className="form-label text-xs">
+                          Upload New Banner Image (PNG / JPG / SVG / WebP):
+                        </label>
+                        <input
+                          id="logo-file"
+                          type="file"
+                          accept="image/jpeg,image/jpg,image/png,image/svg+xml,image/webp"
+                          className="form-input text-xs"
+                          onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="logo-url-input" className="form-label text-xs">
+                          Or Direct Image URL / Path:
+                        </label>
+                        <input
+                          id="logo-url-input"
+                          type="text"
+                          className="form-input text-xs"
+                          placeholder="/sln-logo.png or https://..."
+                          value={form.imageUrl || ''}
+                          onChange={(e) => {
+                            setSelectedFile(null);
+                            setForm((prev) => ({ ...prev, imageUrl: e.target.value }));
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1913,20 +1947,75 @@ export default function BannersManager() {
                       </div>
                     </div>
 
-                    <div>
-                      <label htmlFor="photo-file" className="form-label text-xs">
-                        Or Upload Custom Project Photo (16:9 Landscape recommended):
-                      </label>
-                      <input
-                        id="photo-file"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="form-input text-sm"
-                        onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                      />
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        1920×1080 or 2560×1440 high-resolution photo. Files are automatically optimized for web.
-                      </p>
+                    {/* Active Photo Preview + Clear/Reset */}
+                    <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white">
+                      <div className="w-24 h-14 rounded-lg bg-slate-900 overflow-hidden shrink-0 border border-slate-300">
+                        <img
+                          src={selectedFile ? previewUrl : (form.imageUrl || PHOTO_BANNER_PRESETS[0].imageUrl)}
+                          alt="Active Banner Photo"
+                          className="w-full h-full object-cover"
+                          onError={(e) => { e.currentTarget.src = PHOTO_BANNER_PRESETS[0].imageUrl; }}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-bold text-slate-900 truncate max-w-[260px]">
+                            {selectedFile ? `New Upload: ${selectedFile.name}` : (form.imageUrl || 'Preset Photo')}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-sky-100 text-sky-800">
+                            {selectedFile ? 'Pending Upload' : 'Active Photo'}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Choose a preset above, upload a custom 16:9 photo, or paste a direct image URL.
+                        </p>
+                      </div>
+                      {(selectedFile || (form.imageUrl && form.imageUrl !== PHOTO_BANNER_PRESETS[0].imageUrl)) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedFile(null);
+                            setForm((prev) => ({ ...prev, imageUrl: PHOTO_BANNER_PRESETS[0].imageUrl }));
+                            const input = document.getElementById('photo-file');
+                            if (input) input.value = '';
+                          }}
+                          className="btn btn-outline btn-sm text-xs text-rose-600 border-rose-200 hover:bg-rose-50 shrink-0"
+                        >
+                          Reset Default Photo
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="photo-file" className="form-label text-xs">
+                          Upload Custom Project Photo (16:9 Landscape):
+                        </label>
+                        <input
+                          id="photo-file"
+                          type="file"
+                          accept="image/jpeg,image/jpg,image/png,image/webp"
+                          className="form-input text-xs"
+                          onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="photo-url-input" className="form-label text-xs">
+                          Or Direct Photo URL / Path:
+                        </label>
+                        <input
+                          id="photo-url-input"
+                          type="text"
+                          className="form-input text-xs"
+                          placeholder="https://... or /uploads/..."
+                          value={form.imageUrl || ''}
+                          onChange={(e) => {
+                            setSelectedFile(null);
+                            setForm((prev) => ({ ...prev, imageUrl: e.target.value }));
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
