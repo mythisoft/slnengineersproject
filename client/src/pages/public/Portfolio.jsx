@@ -177,12 +177,28 @@ export default function Portfolio() {
       }
     };
 
+    const loadHeroSettings = () => {
+      fetchApi('/settings')
+        .then((res) => {
+          if (res.success && res.data?.projectsPageContent) {
+            setHeroContent((prev) => ({
+              ...DEFAULT_PROJECTS_HERO,
+              ...prev,
+              ...res.data.projectsPageContent,
+            }));
+          }
+        })
+        .catch(() => {});
+    };
+
     window.addEventListener('sln_projects_updated', loadProjects);
+    window.addEventListener('sln_projects_hero_updated', loadHeroSettings);
     window.addEventListener('focus', loadProjects);
     window.addEventListener('storage', handleStorage);
 
     return () => {
       window.removeEventListener('sln_projects_updated', loadProjects);
+      window.removeEventListener('sln_projects_hero_updated', loadHeroSettings);
       window.removeEventListener('focus', loadProjects);
       window.removeEventListener('storage', handleStorage);
     };
@@ -445,10 +461,17 @@ export default function Portfolio() {
             </div>
           </div>
 
-          {/* Right Visual: Architectural Villa SVG */}
+          {/* Right Visual: Admin Custom Hero Image or Architectural Villa SVG */}
           <div className="relative shrink-0 w-full max-w-sm sm:max-w-md lg:max-w-lg scroll-reveal-right delay-300 mt-4 lg:mt-0 mx-auto lg:mx-0">
             <div className="relative rounded-2xl overflow-hidden border border-sky-400/30 shadow-2xl bg-gradient-to-br from-slate-900/80 to-sky-950/90 backdrop-blur-xs group hover:-translate-y-1 hover:shadow-2xl hover:border-sky-400/60 transition-all duration-500">
-              <svg viewBox="0 0 520 320" className="w-full h-auto object-cover max-h-[200px] sm:max-h-none" xmlns="http://www.w3.org/2000/svg">
+              {heroContent.heroImageUrl ? (
+                <img
+                  src={heroContent.heroImageUrl}
+                  alt={heroContent.heroImageAlt || heroContent.title || 'SLN Engineers Project'}
+                  className="w-full h-52 sm:h-64 lg:h-[300px] object-cover object-center"
+                />
+              ) : (
+                <svg viewBox="0 0 520 320" className="w-full h-auto object-cover max-h-[200px] sm:max-h-none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <linearGradient id="skyGradVilla" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#38bdf8" />
@@ -499,11 +522,14 @@ export default function Portfolio() {
                 <polygon points="0,270 520,250 520,320 0,320" fill="#15803d" />
                 <polygon points="0,290 520,275 520,320 0,320" fill="#166534" />
               </svg>
+              )}
 
-              <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-full border border-sky-400/30 flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-bold text-sky-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Verified Site Audit Complete</span>
-              </div>
+              {(heroContent.heroImageBadge !== '' && (heroContent.heroImageBadge || 'Verified Site Audit Complete')) && (
+                <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-full border border-sky-400/30 flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-bold text-sky-300">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>{heroContent.heroImageBadge || 'Verified Site Audit Complete'}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>

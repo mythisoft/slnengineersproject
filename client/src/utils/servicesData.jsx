@@ -41,6 +41,9 @@ export const DEFAULT_PROJECTS_HERO = {
     'Explore verified case studies of luxury villas, IT parks, commercial complexes, and heritage estates executed by SLN Engineers across Hyderabad and Telangana.',
   catalogTitle: 'Case Studies by Core Discipline',
   catalogSubtitle: 'Filter verified project accounts across our 4 civil engineering pillars.',
+  heroImageUrl: '',
+  heroImageAlt: 'Verified SLN Engineers Project Showcase',
+  heroImageBadge: 'Verified Site Audit Complete',
 };
 
 export const DEFAULT_DISCIPLINES = [

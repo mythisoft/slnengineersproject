@@ -188,6 +188,9 @@ export default function ProjectsManager() {
   const [activeTab, setActiveTab] = useState('projects');
   const [heroFormData, setHeroFormData] = useState(DEFAULT_PROJECTS_HERO);
   const [savingHero, setSavingHero] = useState(false);
+  const [uploadingHeroImage, setUploadingHeroImage] = useState(false);
+  const [heroImageError, setHeroImageError] = useState('');
+  const heroImageInputRef = useRef(null);
 
   // Filters & Search State
   const [selectedDiscipline, setSelectedDiscipline] = useState('all');
@@ -916,6 +919,46 @@ export default function ProjectsManager() {
   // =========================================================================
   // CRUD OPERATIONS FOR PROJECTS PAGE HEADER & COPY (TAB 2)
   // =========================================================================
+  const handleHeroImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingHeroImage(true);
+    setHeroImageError('');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetchApi('/admin/media/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (res.success && res.data?.url) {
+        setHeroFormData((prev) => ({
+          ...prev,
+          heroImageUrl: res.data.url,
+        }));
+        showToast('Projects banner image uploaded! Click "Save & Publish" to update live site.');
+      } else {
+        throw new Error(res.message || 'Image upload failed');
+      }
+    } catch (err) {
+      console.error('Projects hero image upload failed:', err);
+      setHeroImageError(err.message || 'Failed to upload image');
+      showToast(err.message || 'Image upload failed', 'error');
+    } finally {
+      setUploadingHeroImage(false);
+      if (heroImageInputRef.current) heroImageInputRef.current.value = '';
+    }
+  };
+
+  const handleHeroImageDelete = () => {
+    if (!window.confirm('Remove the custom banner image and revert to the default architectural illustration?')) return;
+    setHeroFormData((prev) => ({
+      ...prev,
+      heroImageUrl: '',
+    }));
+    showToast('Custom banner image removed. Click "Save & Publish" to apply.');
+  };
+
   const handleSaveHeroContent = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setSavingHero(true);
@@ -1647,23 +1690,47 @@ export default function ProjectsManager() {
             <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#04203b] via-[#073256] to-[#0a426e] text-white p-6 sm:p-8 border border-sky-900 shadow-xl">
               <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
 
-              <div className="relative z-10 max-w-2xl space-y-4">
-                {/* Eyebrow */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shadow-xs">
-                  <Sparkles size={12} className="text-sky-300 shrink-0" />
-                  <span>{heroFormData.badge || 'Three Generations Lineage • Field Engineering Excellence'}</span>
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div className="lg:col-span-7 space-y-4">
+                  {/* Eyebrow */}
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shadow-xs">
+                    <Sparkles size={12} className="text-sky-300 shrink-0" />
+                    <span>{heroFormData.badge || 'Three Generations Lineage • Field Engineering Excellence'}</span>
+                  </div>
+
+                  {/* Headline */}
+                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight whitespace-pre-line">
+                    {heroFormData.title || 'Proven Project Portfolio &\nTechnical Case Studies.'}
+                  </h1>
+
+                  {/* Description */}
+                  <p className="text-xs sm:text-[13px] text-sky-200/90 leading-relaxed max-w-xl">
+                    {heroFormData.description ||
+                      'Explore verified case studies of luxury villas, IT parks, commercial complexes, and heritage estates executed by SLN Engineers across Hyderabad and Telangana.'}
+                  </p>
                 </div>
 
-                {/* Headline */}
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight whitespace-pre-line">
-                  {heroFormData.title || 'Proven Project Portfolio &\nTechnical Case Studies.'}
-                </h1>
-
-                {/* Description */}
-                <p className="text-xs sm:text-[13px] text-sky-200/90 leading-relaxed max-w-xl">
-                  {heroFormData.description ||
-                    'Explore verified case studies of luxury villas, IT parks, commercial complexes, and heritage estates executed by SLN Engineers across Hyderabad and Telangana.'}
-                </p>
+                <div className="lg:col-span-5">
+                  <div className="relative rounded-2xl overflow-hidden border border-sky-400/30 shadow-xl bg-slate-900/70 aspect-[16/10] flex items-center justify-center">
+                    {heroFormData.heroImageUrl ? (
+                      <img
+                        src={heroFormData.heroImageUrl}
+                        alt={heroFormData.heroImageAlt || 'Projects Hero Banner'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="text-center p-4 text-sky-200/80 text-xs">
+                        <ImageIcon size={28} className="mx-auto mb-1.5 opacity-70" />
+                        <span className="font-semibold block">Default Architectural Illustration</span>
+                        <span className="text-[10px] text-sky-300/70">Upload a custom photo below to replace</span>
+                      </div>
+                    )}
+                    <div className="absolute top-2.5 left-2.5 bg-slate-900/85 backdrop-blur-md px-2.5 py-1 rounded-full border border-sky-400/30 flex items-center gap-1.5 text-[10px] font-bold text-sky-300">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>{heroFormData.heroImageBadge || 'Verified Site Audit Complete'}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1725,11 +1792,117 @@ export default function ProjectsManager() {
               </div>
             </div>
 
-            {/* Section 2: Catalog Section Headings */}
+            {/* Section 2: Hero Banner Image (CRUD) */}
             <div className="space-y-4 pt-4 border-t border-slate-100">
               <div className="pb-3 border-b border-slate-100 flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-black text-slate-900 tracking-tight">2. Case Studies Section Headings</h4>
+                  <h4 className="text-sm font-black text-slate-900 tracking-tight">2. Hero Banner Right-Side Image (CRUD)</h4>
+                  <p className="text-xs text-slate-500 mt-0.5">Upload, paste URL, edit badge, or remove the banner image shown on /projects</p>
+                </div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">Banner Media</span>
+              </div>
+
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div className="w-full sm:w-44 aspect-[16/10] rounded-xl overflow-hidden border border-slate-300 bg-slate-900 flex items-center justify-center shrink-0">
+                    {heroFormData.heroImageUrl ? (
+                      <img
+                        src={heroFormData.heroImageUrl}
+                        alt={heroFormData.heroImageAlt || 'Hero Banner Image'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="text-center px-2 text-slate-300 text-[11px]">
+                        <ImageIcon size={22} className="mx-auto mb-1 opacity-75" />
+                        <span>Default Villa SVG</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        ref={heroImageInputRef}
+                        type="file"
+                        accept="image/jpeg,image/jpg,image/png,image/webp,image/svg+xml"
+                        onChange={handleHeroImageUpload}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => heroImageInputRef.current?.click()}
+                        disabled={uploadingHeroImage}
+                        className="btn btn-primary btn-sm text-xs flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Upload size={13} />
+                        <span>{uploadingHeroImage ? 'Uploading...' : heroFormData.heroImageUrl ? 'Replace Banner Image' : 'Upload Banner Image'}</span>
+                      </button>
+
+                      {heroFormData.heroImageUrl && (
+                        <button
+                          type="button"
+                          onClick={handleHeroImageDelete}
+                          className="btn btn-outline btn-sm text-xs text-rose-600 border-rose-200 hover:bg-rose-50 flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Trash2 size={13} />
+                          <span>Remove Image</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {heroImageError && (
+                      <p className="text-xs text-rose-600 font-medium">{heroImageError}</p>
+                    )}
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Or Direct Banner Image URL / Path
+                      </label>
+                      <input
+                        type="text"
+                        className="form-input text-xs w-full py-2 px-3 rounded-xl border border-slate-300 focus:border-sky-500"
+                        placeholder="https://... or /uploads/... (leave empty for default illustration)"
+                        value={heroFormData.heroImageUrl || ''}
+                        onChange={(e) => setHeroFormData({ ...heroFormData, heroImageUrl: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200/70">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Floating Badge Text
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input text-xs w-full py-2 px-3 rounded-xl border border-slate-300"
+                      placeholder="Verified Site Audit Complete"
+                      value={heroFormData.heroImageBadge || ''}
+                      onChange={(e) => setHeroFormData({ ...heroFormData, heroImageBadge: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Image Alt Text (SEO)
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input text-xs w-full py-2 px-3 rounded-xl border border-slate-300"
+                      placeholder="Verified SLN Engineers Project Showcase"
+                      value={heroFormData.heroImageAlt || ''}
+                      onChange={(e) => setHeroFormData({ ...heroFormData, heroImageAlt: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3: Catalog Section Headings */}
+            <div className="space-y-4 pt-4 border-t border-slate-100">
+              <div className="pb-3 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-black text-slate-900 tracking-tight">3. Case Studies Section Headings</h4>
                   <p className="text-xs text-slate-500 mt-0.5">Title and subtitle above the 4-discipline filter buttons and project cards grid</p>
                 </div>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Catalog Header</span>
