@@ -44,6 +44,7 @@ import {
 import BeforeAfterSlider from '../../components/common/BeforeAfterSlider';
 import { openInspectionModal } from '../../components/common/InspectionModal';
 import { fetchApi } from '../../utils/api';
+import { buildInspectionWhatsAppUrl, openInspectionWhatsApp } from '../../utils/whatsappHelper';
 import { basementBannerCopy, getBannerCopy, isLogoBanner } from '../../utils/bannerCopy';
 import { DEFAULT_TRUST_METRICS, resolveTrustIcon } from '../../utils/trustMetricsData';
 import { DEFAULT_PROJECTS, matchesProjectService } from '../../utils/projectsData';
@@ -639,13 +640,17 @@ export default function Home() {
       });
 
       if (res.success) {
-        setSubmittedEnquiry({
+        const submittedPayload = {
           customerName: enquiryForm.customerName.trim(),
           phone: enquiryForm.phone.trim(),
           location: enquiryForm.location.trim(),
-        });
+          serviceRequired: activeBannerTitle || 'Waterproofing Solutions',
+          problemDescription: `Inspection requested from homepage banner form for property at ${enquiryForm.location.trim()}.`,
+        };
+        setSubmittedEnquiry(submittedPayload);
         setEnquirySuccess(true);
         setEnquiryForm({ customerName: '', phone: '', location: '' });
+        openInspectionWhatsApp(whatsapp, submittedPayload, brandNameLine1);
       } else {
         setEnquirySubmitError(res.message || 'Unable to submit inspection request. Please try again or reach us via WhatsApp.');
       }
@@ -2007,12 +2012,12 @@ export default function Home() {
                           Submit Another Request
                         </button>
                         <a
-                          href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=Hello%20${encodeURIComponent(brandNameLine1)},%20I%20just%20submitted%20an%20inspection%20request%20for%20${encodeURIComponent(submittedEnquiry.location)}.`}
+                          href={buildInspectionWhatsAppUrl(whatsapp, submittedEnquiry, brandNameLine1)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn btn-sm btn-whatsapp text-xs font-semibold py-2 px-4 rounded-lg w-full sm:w-auto flex items-center justify-center gap-1.5"
                         >
-                          <MessageCircle size={14} /> WhatsApp Us
+                          <MessageCircle size={14} /> Send via WhatsApp
                         </a>
                       </div>
                     </div>

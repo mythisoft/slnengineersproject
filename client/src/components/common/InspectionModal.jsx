@@ -13,6 +13,7 @@ import {
   Check,
 } from 'lucide-react';
 import { fetchApi } from '../../utils/api';
+import { buildInspectionWhatsAppUrl, openInspectionWhatsApp } from '../../utils/whatsappHelper';
 
 export const INSPECTION_SERVICES = [
   'All 4 Specializations / Civil Inspection',
@@ -150,6 +151,11 @@ export default function InspectionModal({ settings }) {
       if (res.success) {
         setSubmittedDetails(payload);
         setSubmitted(true);
+        openInspectionWhatsApp(
+          settings?.whatsappNumber || '+918977668776',
+          payload,
+          settings?.brandNameLine1 || 'SLN ENGINEERS'
+        );
       }
     } catch (err) {
       setErrorMsg(err.message || 'Failed to submit inspection request. Please reach us via WhatsApp directly.');
@@ -278,13 +284,13 @@ export default function InspectionModal({ settings }) {
 
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
                 <a
-                  href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=Hello%20${encodeURIComponent(brandNameLine1)},%20I%20just%20submitted%20an%20inspection%20request%20for%20${encodeURIComponent(submittedDetails.serviceRequired)}%20at%20${encodeURIComponent(submittedDetails.location)}.`}
+                  href={buildInspectionWhatsAppUrl(whatsapp, submittedDetails, brandNameLine1)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors"
                 >
                   <MessageCircle size={15} />
-                  <span>WhatsApp Senior Engineer</span>
+                  <span>Send via WhatsApp</span>
                 </a>
                 <button
                   type="button"

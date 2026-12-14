@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { fetchApi } from '../../utils/api';
 import { DEFAULT_CONTACT_CONTENT } from '../../utils/contactData';
+import { buildInspectionWhatsAppUrl, openInspectionWhatsApp } from '../../utils/whatsappHelper';
 
 const getInitialContactContent = () => {
   try {
@@ -224,6 +225,11 @@ export default function ContactUs() {
       if (res.success) {
         setSubmittedDetails(payload);
         setSubmitted(true);
+        openInspectionWhatsApp(
+          settings?.whatsappNumber || content?.hotlines?.whatsapp || '+918977668776',
+          payload,
+          settings?.brandNameLine1 || 'SLN ENGINEERS'
+        );
       }
     } catch (err) {
       setErrorMsg(err.message || 'Failed to submit inspection request. Please call our Senior Helpline directly.');
@@ -641,6 +647,14 @@ export default function ContactUs() {
                       >
                         Submit Another Request
                       </button>
+                      <a
+                        href={buildInspectionWhatsAppUrl(whatsapp, submittedDetails, brandNameLine1)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-sm btn-whatsapp text-xs font-semibold py-2 px-4 rounded-lg w-full sm:w-auto flex items-center justify-center gap-1.5"
+                      >
+                        <MessageCircle size={14} /> Send via WhatsApp
+                      </a>
                       <a
                         href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=Hello%20${encodeURIComponent(brandNameLine1)},%20I%20just%20submitted%20an%20inspection%20request%20for%20${encodeURIComponent(submittedDetails.location)}.`}
                         target="_blank"
