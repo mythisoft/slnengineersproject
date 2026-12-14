@@ -10,6 +10,7 @@ import AnalyticsEvent from '../models/AnalyticsEvent.js';
 import Customer from '../models/Customer.js';
 import { ensureServicesSeed, ensureProjectsSeed } from './adminController.js';
 import { generateQRCodeDataUrl, generateGoogleQRCodeDataUrl } from '../utils/qrService.js';
+import { notifyAdminNewEnquiry } from '../utils/notificationService.js';
 
 // GET /api/settings - Public company details & social links
 export const getPublicSettings = async (req, res, next) => {
@@ -287,6 +288,19 @@ export const submitPublicEnquiry = async (req, res, next) => {
       ipAddress,
       userAgent,
     });
+
+    // Notify admin via Email & WhatsApp (non-blocking with short wait so Railway/serverless delivers reliably)
+    try {
+      const settingsDoc = await CompanySettings.findOne()
+        .select('companyName email whatsappNumber')
+        .lean();
+      await Promise.race([
+        notifyAdminNewEnquiry(enquiry, settingsDoc),
+        new Promise((resolve) => setTimeout(resolve, 4500)),
+      ]);
+    } catch (notifyErr) {
+      console.warn('[Enquiry Notification] Non-fatal warning:', notifyErr.message);
+    }
 
     res.status(201).json({
       success: true,
