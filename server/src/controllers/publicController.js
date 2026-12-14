@@ -289,10 +289,10 @@ export const submitPublicEnquiry = async (req, res, next) => {
       userAgent,
     });
 
-    // Notify admin via Email & WhatsApp (non-blocking with short wait so Railway/serverless delivers reliably)
+    // Notify admin via WhatsApp (non-blocking with short wait so Railway/serverless delivers reliably)
     try {
       const settingsDoc = await CompanySettings.findOne()
-        .select('companyName email whatsappNumber')
+        .select('companyName whatsappNumber')
         .lean();
       await Promise.race([
         notifyAdminNewEnquiry(enquiry, settingsDoc),
